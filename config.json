@@ -1,0 +1,27 @@
+{
+  "name": "Chris",
+  "watchlist": ["SPY", "QQQ", "IWM"],
+  "startingCash": 500,
+
+  "maxRiskPerTradePct": 0.4,
+  "maxTradesPerDay": 3,
+  "dailyLossLimit": 100,
+
+  "minScore": 4,
+  "bbPeriod": 20,
+  "bbStdDev": 2,
+  "zoneLookbackBars": 90,
+
+  "takeProfitPct": 0.5,
+  "stopLossPct": 0.3,
+  "vwapExitBufferPct": 0.001,
+
+  "noEntriesBefore": "9:45",
+  "noEntriesAfter": "15:15",
+  "flattenAt": "15:45",
+
+  "minDaysToExpiry": 1,
+  "maxDaysToExpiry": 7,
+  "targetDelta": 0.4,
+  "maxSpreadPct": 0.15
+}

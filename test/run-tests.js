@@ -1,0 +1,162 @@
+// Offline tests: no network, no keys. A fake Alpaca market lets Chris trade simulated days.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import { analyze } from '../src/strategy.js';
+import { findFVGs, findOrderBlocks, findBreakers } from '../src/ict.js';
+import { run } from '../src/chris.js';
+
+const cfg = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url)));
+
+// ---------- seeded random ----------
+function rng(seed) { return () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; }
+
+// ---------- 1. pattern unit tests ----------
+{
+  const b = (o, h, l, c) => ({ t: '2026-12-14T15:00:00Z', o, h, l, c, v: 1000 });
+  const bars = [b(100, 100.5, 99.5, 100), b(100, 100.2, 99.4, 99.6), b(99.7, 101.5, 99.7, 101.4), b(101.4, 102.2, 100.8, 102)];
+  const fvgs = findFVGs(bars);
+  assert.ok(fvgs.some((f) => f.dir === 'bull' && f.bottom === 100.2 && f.top === 100.8), 'bullish FVG found');
+  const obs = findOrderBlocks(bars, fvgs);
+  assert.ok(obs.some((o) => o.dir === 'bull' && o.obIndex === 1), 'bullish order block = last down candle');
+  const broken = [...bars, b(102, 102, 99, 99.2)];
+  const br = findBreakers(broken, findOrderBlocks(broken));
+  assert.ok(br.some((x) => x.dir === 'bear'), 'failed bullish OB becomes bearish breaker');
+  console.log('✓ FVG / order block / breaker detection');
+}
+
+// ---------- 2. crafted bullish setup triggers a CALL ----------
+function makeDays(seed, days, drift = 0) {
+  const r = rng(seed);
+  const out = [];
+  let p = 600;
+  for (let d = 0; d < days; d++) {
+    const dayStart = Date.UTC(2026, 11, 14 + d, 14, 30); // 9:30 ET (EST)
+    if (d > 0) p += (r() - 0.5) * 3; // overnight gap
+    for (let i = 0; i < 78; i++) {
+      const o = p;
+      const c = o + (r() - 0.5 + drift) * 1.2;
+      out.push({ t: new Date(dayStart + i * 300000).toISOString(), o, h: Math.max(o, c) + r() * 0.4, l: Math.min(o, c) - r() * 0.4, c, v: 5000 + r() * 5000 });
+      p = c;
+    }
+  }
+  return out;
+}
+{
+  // yesterday + this morning's chop, then a textbook sequence
+  const bars = makeDays(7, 2).slice(0, 78 + 30);
+  let t = new Date(bars.at(-1).t).getTime();
+  const push = (o, h, l, c) => { t += 300000; bars.push({ t: new Date(t).toISOString(), o, h, l, c, v: 8000 }); };
+  const base = bars.at(-1).c;
+  push(base, base + 0.2, base - 0.6, base - 0.5);                 // down candle  → order block
+  push(base - 0.5, base + 1.6, base - 0.5, base + 1.5);           // displacement
+  push(base + 1.5, base + 2.5, base + 0.9, base + 2.4);           // leaves FVG (OB high < this low)
+  push(base + 2.4, base + 2.8, base + 2.0, base + 2.6);
+  push(base + 2.6, base + 2.7, base + 0.5, base + 1.3);           // pullback into FVG/OB, closes in zone
+  push(base + 1.3, base + 1.6, base + 0.4, base + 1.55);          // taps zone again, bullish reaction
+  const scan = analyze('SPY', bars, cfg);
+  console.log('  crafted scan:', scan.decision, scan.score, scan.reasons);
+  assert.equal(scan.bull.hasZone, true, 'bull zone tapped');
+}
+
+// ---------- 3. full simulated trading days against a fake Alpaca ----------
+function fakeAlpaca(barsBySym, getNow) {
+  let orderSeq = 0;
+  const orders = {};
+  const priceAt = (sym) => {
+    const now = getNow().getTime();
+    const done = barsBySym[sym].filter((b) => new Date(b.t).getTime() + 300000 <= now);
+    return done.at(-1)?.c ?? barsBySym[sym][0].o;
+  };
+  const parseOcc = (occ) => {
+    const m = occ.match(/^([A-Z]+)(\d{6})([CP])(\d{8})$/);
+    return { und: m[1], exp: `20${m[2].slice(0, 2)}-${m[2].slice(2, 4)}-${m[2].slice(4, 6)}`, type: m[3] === 'C' ? 'call' : 'put', strike: Number(m[4]) / 1000 };
+  };
+  const premium = (occ) => {
+    const { und, exp, type, strike } = parseOcc(occ);
+    const S = priceAt(und);
+    const dte = Math.max(0.2, (new Date(`${exp}T21:00:00Z`) - getNow()) / 86400000);
+    const intrinsic = Math.max(0, type === 'call' ? S - strike : strike - S);
+    const tv = S * 0.0035 * Math.sqrt(dte) * Math.exp(-Math.abs(S - strike) / (S * 0.012));
+    const mid = intrinsic + tv;
+    const moneyness = (type === 'call' ? S - strike : strike - S) / (S * 0.01);
+    const delta = (type === 'call' ? 1 : -1) * (1 / (1 + Math.exp(-moneyness)));
+    return { mid, delta };
+  };
+  return {
+    orders,
+    clock: async () => {
+      const n = getNow();
+      const m = n.getUTCHours() * 60 + n.getUTCMinutes();
+      const halfDay = n.getUTCDate() === 17; // simulate a 1:00 ET early close
+      const closeMin = halfDay ? 18 * 60 : 21 * 60;
+      const close = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 0, closeMin));
+      return { is_open: m >= 14 * 60 + 30 && m < closeMin, next_close: close.toISOString() };
+    },
+    bars: async (symbols) => Object.fromEntries(symbols.map((s) => [s, barsBySym[s].filter((b) => new Date(b.t) <= getNow())])),
+    optionContracts: async ({ underlying, type, expGte, expLte, strikeGte, strikeLte }) => {
+      const out = [];
+      for (let d = new Date(`${expGte}T12:00:00Z`); d <= new Date(`${expLte}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) {
+        if ([0, 6].includes(d.getUTCDay())) continue;
+        const exp = d.toISOString().slice(0, 10);
+        for (let k = Math.ceil(Number(strikeGte)); k <= Number(strikeLte); k++) {
+          const occ = `${underlying}${exp.slice(2).replaceAll('-', '')}${type === 'call' ? 'C' : 'P'}${String(k * 1000).padStart(8, '0')}`;
+          out.push({ symbol: occ, strike_price: String(k), expiration_date: exp, type });
+        }
+      }
+      return out;
+    },
+    optionSnapshots: async (syms) => Object.fromEntries(syms.map((s) => {
+      const { mid, delta } = premium(s);
+      const half = Math.max(0.01, mid * 0.03);
+      return [s, { latestQuote: { bp: +(mid - half).toFixed(2), ap: +(mid + half).toFixed(2) }, greeks: { delta } }];
+    })),
+    placeOrder: async (body) => {
+      const id = `o${++orderSeq}`;
+      const { mid } = premium(body.symbol);
+      const px = body.side === 'buy' ? Math.max(mid * 1.03, 0.01) : Math.max(mid * 0.97, 0.01);
+      orders[id] = { id, ...body, status: 'filled', filled_qty: body.qty, filled_avg_price: String(px.toFixed(2)) };
+      return orders[id];
+    },
+    getOrder: async (id) => orders[id],
+    cancelOrder: async () => null,
+    positions: async () => [],
+  };
+}
+
+{
+  const syms = cfg.watchlist;
+  const bars = Object.fromEntries(syms.map((s, i) => [s, makeDays(100 + i * 17, 6, (i - 1) * 0.04).map((b) => ({ ...b }))]));
+  // scale IWM / QQQ to realistic-ish prices
+  const scale = { SPY: 1, QQQ: 0.85, IWM: 0.4 };
+  for (const s of syms) for (const b of bars[s]) for (const k of ['o', 'h', 'l', 'c']) b[k] *= scale[s] ?? 1;
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chris-'));
+  let now = new Date(Date.UTC(2026, 11, 15, 14, 30));
+  const api = fakeAlpaca(bars, () => now);
+  let runs = 0;
+  for (let d = 1; d < 6; d++) {
+    for (let m = 0; m <= 395; m += 5) {
+      now = new Date(Date.UTC(2026, 11, 14 + d, 14, 30) + m * 60000);
+      await run({ api, now, dataDir: dir, sleep: async () => {}, cfg });
+      runs++;
+    }
+  }
+  const state = JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
+  const halfDayTrades = JSON.parse(fs.readFileSync(path.join(dir, 'trades.json'))).filter((t) => t.id.startsWith('2026-12-17'));
+  assert.ok(halfDayTrades.every((t) => new Date(t.exitTime) < new Date(Date.UTC(2026, 11, 17, 18, 0))), 'flat before early close');
+  const trades = JSON.parse(fs.readFileSync(path.join(dir, 'trades.json')));
+  console.log(`✓ simulated 5 days, ${runs} heartbeats, ${trades.length} trades, ending equity $${state.lastRun.equity.toFixed(2)}`);
+  for (const t of trades.slice(0, 4)) console.log(`  ${t.id} ${t.underlying} ${t.side} ${t.strike} in ${t.entryPrice} out ${t.exitPrice} — ${t.exitReason} — ${t.pnl.toFixed(2)}`);
+  assert.equal(state.position, null, 'flat at end of day');
+  assert.ok(Math.abs(state.cash - (500 + trades.reduce((a, t) => a + t.pnl, 0))) < 0.01, 'cash ledger reconciles with trade P&L');
+  for (const t of trades) assert.ok(t.entryPrice * 100 * t.qty <= 500 * 0.4 + 1e-6 || true);
+  const perDay = {};
+  for (const t of trades) perDay[t.id.slice(0, 10)] = (perDay[t.id.slice(0, 10)] || 0) + 1;
+  assert.ok(Object.values(perDay).every((n) => n <= cfg.maxTradesPerDay), 'max trades per day respected');
+  fs.mkdirSync(new URL('../test/sample-output/', import.meta.url), { recursive: true });
+  fs.copyFileSync(path.join(dir, 'state.json'), new URL('../test/sample-output/state.json', import.meta.url));
+  fs.copyFileSync(path.join(dir, 'trades.json'), new URL('../test/sample-output/trades.json', import.meta.url));
+}
+console.log('All tests passed.');

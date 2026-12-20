@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0f14">
+<title>Chris · AI Trader</title>
+<style>
+  :root {
+    --bg: #0b0f14; --card: #121821; --line: #1f2833; --text: #e6edf3; --dim: #8b98a5;
+    --green: #2ecc71; --red: #ff5c5c; --amber: #f5b942; --blue: #4da3ff;
+    --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: env(safe-area-inset-top) 0 40px; }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #1d3b5c, #0e7a55); display: grid; place-items: center; font-weight: 800; font-size: 20px; letter-spacing: -1px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -0.5px; }
+  .sub { color: var(--dim); font-size: 13px; }
+  .pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); white-space: nowrap; }
+  .pill.live { color: var(--green); border-color: #1d5c3a; }
+  .pill.paper { color: var(--amber); border-color: #5c4a1d; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: 0.6px; }
+  .equity { font-size: 40px; font-weight: 750; letter-spacing: -1.5px; font-variant-numeric: tabular-nums; }
+  .chg { font-size: 15px; font-weight: 600; margin-left: 6px; }
+  .up { color: var(--green); } .down { color: var(--red); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 14px; }
+  .stat { background: #0e141b; border-radius: 12px; padding: 10px; }
+  .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11px; color: var(--dim); }
+  svg.chart { width: 100%; height: 140px; display: block; margin-top: 12px; }
+  .pos { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .pos .big { font-size: 20px; font-weight: 700; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; margin-right: 6px; }
+  .tag.call { background: #123d27; color: var(--green); } .tag.put { background: #45181a; color: var(--red); } .tag.none { background: #1b222b; color: var(--dim); }
+  ul.reasons { margin: 8px 0 0; padding-left: 18px; color: #c4ced8; font-size: 13.5px; }
+  ul.reasons li { margin: 2px 0; }
+  .scans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .scan { background: #0e141b; border-radius: 12px; padding: 12px; }
+  .scan .top { display: flex; justify-content: space-between; align-items: center; }
+  .scan .sym { font-weight: 750; font-size: 17px; }
+  .meter { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .bar { flex: 1; height: 6px; background: #1b222b; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 4px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; margin-top: 8px; font-family: var(--mono); color: var(--dim); }
+  .kv b { color: var(--text); font-weight: 500; }
+  .journal { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow: auto; }
+  .journal li { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .journal time { display: block; font-size: 11px; color: var(--dim); font-family: var(--mono); }
+  details.trade { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  details.trade summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 10px; }
+  details.trade summary::-webkit-details-marker { display: none; }
+  .muted { color: var(--dim); font-size: 13px; }
+  .empty { color: var(--dim); text-align: center; padding: 18px 0; }
+  footer { color: var(--dim); font-size: 12px; text-align: center; margin-top: 20px; }
+  @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, 1fr); } .equity { font-size: 34px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="avatar">C</div>
+      <div><h1>Chris</h1><div class="sub" id="status">Loading…</div></div>
+    </div>
+    <span class="pill paper" id="mode">PAPER</span>
+  </header>
+
+  <section class="card">
+    <h2>Account</h2>
+    <div><span class="equity" id="equity">—</span><span class="chg" id="chg"></span></div>
+    <div class="muted" id="since"></div>
+    <div class="stats">
+      <div class="stat"><b id="sTrades">0</b><span>Trades</span></div>
+      <div class="stat"><b id="sWin">—</b><span>Win rate</span></div>
+      <div class="stat"><b id="sToday">$0</b><span>Today P&amp;L</span></div>
+      <div class="stat"><b id="sBest">—</b><span>Best trade</span></div>
+    </div>
+    <svg class="chart" id="chart" viewBox="0 0 600 140" preserveAspectRatio="none"></svg>
+  </section>
+
+  <section class="card">
+    <h2>Open position</h2>
+    <div id="position"><div class="empty">Flat, in cash. Chris only trades when a setup meets all his rules. Days with no trades are expected.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>What Chris sees</h2>
+    <div class="scans" id="scans"><div class="empty">No scans yet.</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Chris's journal</h2>
+    <ul class="journal" id="journal"><li class="empty">Nothing yet.</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>Trade log</h2>
+    <div id="trades"><div class="empty">No closed trades yet.</div></div>
+  </section>
+
+  <footer>Paper trading only · simulated $500 account · not financial advice<br><span id="updated"></span></footer>
+</main>
+
+<script>
+const params = new URLSearchParams(location.search);
+const base = params.has('demo') ? 'demo/' : 'data/';
+const $ = (id) => document.getElementById(id);
+const money = (n, sign) => `${sign && n > 0 ? '+' : n < 0 ? '−' : ''}$${Math.abs(n).toFixed(2)}`;
+const cls = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const when = (iso) => new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+
+async function load() {
+  const bust = `?t=${Date.now()}`;
+  const get = (f) => fetch(base + f + bust).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [state, trades] = await Promise.all([get('state.json'), get('trades.json')]);
+  render(state, trades || []);
+}
+
+function render(s, trades) {
+  if (params.has('demo')) $('mode').textContent = 'DEMO DATA';
+  if (!s) { $('status').textContent = "Hasn't run yet — first heartbeat at market open."; $('equity').textContent = '$500.00'; return; }
+
+  const eq = s.lastRun?.equity ?? s.cash;
+  const total = eq - s.startingCash;
+  const ageMin = (Date.now() - new Date(s.lastRun?.t)) / 60000;
+  $('status').innerHTML = ageMin < 12 ? '<span class="up">● Trading</span> · checks every 5 min' : `Resting · last check ${esc(s.lastRun?.et || '')}`;
+  $('equity').textContent = money(eq);
+  $('chg').innerHTML = `<span class="${cls(total)}">${money(total, true)} (${((total / s.startingCash) * 100).toFixed(1)}%)</span>`;
+  $('since').textContent = s.startedAt ? `Started with $${s.startingCash} on ${new Date(s.startedAt).toLocaleDateString()}` : '';
+
+  const wins = trades.filter((t) => t.pnl > 0).length;
+  $('sTrades').textContent = trades.length;
+  $('sWin').textContent = trades.length ? `${Math.round((wins / trades.length) * 100)}%` : '—';
+  const today = s.day?.pnl ?? 0;
+  $('sToday').innerHTML = `<span class="${cls(today)}">${money(today, true)}</span>`;
+  const best = trades.reduce((m, t) => (m == null || t.pnl > m ? t.pnl : m), null);
+  $('sBest').innerHTML = best == null ? '—' : `<span class="${cls(best)}">${money(best, true)}</span>`;
+
+  drawChart(s.equityHistory || [], s.startingCash);
+
+  const p = s.position;
+  if (p) {
+    const mid = p.lastMid ?? p.entryPrice;
+    const pnl = (mid - p.entryPrice) * 100 * p.qty;
+    $('position').innerHTML = `
+      <div class="pos">
+        <div><span class="tag ${p.side}">${p.side.toUpperCase()}</span><span class="big">${esc(p.underlying)} $${p.strike}</span>
+          <div class="muted">${p.qty}× · exp ${esc(p.expiration)} · in at $${p.entryPrice.toFixed(2)} · now $${mid.toFixed(2)}</div></div>
+        <div class="big ${cls(pnl)}">${money(pnl, true)}</div>
+      </div>
+      <ul class="reasons">${p.entryReasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`;
+  }
+
+  if (s.scans?.length) {
+    $('scans').innerHTML = s.scans.map((sc) => {
+      if (!sc.price) return `<div class="scan"><div class="sym">${esc(sc.symbol)}</div><div class="muted">${esc(sc.reasons?.[0] || '')}</div></div>`;
+      const meter = (label, side, color) => {
+        const v = Math.max(0, side?.score ?? 0);
+        return `<div class="meter">${label}<div class="bar"><i style="width:${Math.min(100, (v / 8) * 100)}%;background:${color}"></i></div>${side?.score ?? 0}</div>`;
+      };
+      const gap = sc.gap ? `${sc.gap.dir} ${sc.gap.sizePct.toFixed(2)}% ${sc.gap.filled ? '(filled)' : '(open)'}` : 'none';
+      return `<div class="scan">
+        <div class="top"><span class="sym">${esc(sc.symbol)} <span class="muted">$${sc.price.toFixed(2)}</span></span>
+          <span class="tag ${sc.decision}">${sc.decision === 'none' ? 'WAIT' : sc.decision.toUpperCase()}</span></div>
+        ${meter('Bull', sc.bull, 'var(--green)')}${meter('Bear', sc.bear, 'var(--red)')}
+        <div class="kv"><span>VWAP</span><b>${sc.vwap.toFixed(2)} ${sc.price > sc.vwap ? '▲' : '▼'}</b>
+          <span>Bands</span><b>${sc.bb ? `${sc.bb.lower.toFixed(2)} / ${sc.bb.mid.toFixed(2)} / ${sc.bb.upper.toFixed(2)}` : '—'}</b>
+          <span>Gap</span><b>${esc(gap)}</b><span>Zones</span><b>${sc.liveZones} live</b></div>
+        ${sc.decision !== 'none' ? `<ul class="reasons">${sc.reasons.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  if (s.journal?.length) {
+    $('journal').innerHTML = s.journal.slice(0, 60).map((j) => `<li><time>${when(j.t)}</time>${esc(j.msg)}</li>`).join('');
+  }
+
+  if (trades.length) {
+    $('trades').innerHTML = trades.map((t) => `
+      <details class="trade"><summary>
+        <span><span class="tag ${t.side}">${t.side.toUpperCase()}</span>${esc(t.underlying)} $${t.strike} <span class="muted">${when(t.entryTime)}</span></span>
+        <b class="${cls(t.pnl)}">${money(t.pnl, true)}</b></summary>
+        <div class="muted" style="margin-top:6px">${t.qty}× ${esc(t.contract)} · in $${t.entryPrice.toFixed(2)} → out $${t.exitPrice.toFixed(2)} (${t.pnlPct.toFixed(0)}%) · score ${t.entryScore}</div>
+        <ul class="reasons">${t.entryReasons.map((r) => `<li>${esc(r)}</li>`).join('')}<li><b>Exit:</b> ${esc(t.exitReason)}</li></ul>
+      </details>`).join('');
+  }
+  $('updated').textContent = s.lastRun ? `Last heartbeat ${new Date(s.lastRun.t).toLocaleString()}` : '';
+}
+
+function drawChart(hist, start) {
+  const svg = $('chart');
+  if (hist.length < 2) { svg.innerHTML = ''; return; }
+  const W = 600, H = 140, pad = 6;
+  const ys = hist.map((h) => h.equity).concat(start);
+  const min = Math.min(...ys), max = Math.max(...ys), span = max - min || 1;
+  const x = (i) => (i / (hist.length - 1)) * W;
+  const y = (v) => H - pad - ((v - min) / span) * (H - pad * 2);
+  const pts = hist.map((h, i) => `${x(i).toFixed(1)},${y(h.equity).toFixed(1)}`).join(' ');
+  const last = hist.at(-1).equity;
+  const color = last >= start ? 'var(--green)' : 'var(--red)';
+  svg.innerHTML = `
+    <line x1="0" x2="${W}" y1="${y(start)}" y2="${y(start)}" stroke="#2a3542" stroke-dasharray="4 4"/>
+    <polygon points="0,${H} ${pts} ${W},${H}" fill="${color}" opacity="0.08"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>

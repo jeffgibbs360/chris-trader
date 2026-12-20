@@ -1,0 +1,11 @@
+{
+  "name": "chris-trader",
+  "version": "1.0.0",
+  "description": "Chris — an AI paper-trading agent for SPY/QQQ/IWM options using order blocks, FVGs, breakers, gaps, Bollinger Bands and VWAP.",
+  "type": "module",
+  "scripts": {
+    "start": "node src/chris.js",
+    "test": "node test/run-tests.js"
+  },
+  "engines": { "node": ">=20" }
+}
