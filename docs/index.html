@@ -119,8 +119,14 @@ const when = (iso) => new Date(iso).toLocaleString([], { weekday: 'short', hour:
 async function load() {
   const bust = `?t=${Date.now()}`;
   const get = (f) => fetch(base + f + bust).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [state, trades] = await Promise.all([get('state.json'), get('trades.json')]);
-  render(state, trades || []);
+  // Read the journal straight from the repo when possible: it updates sooner than the published site.
+  const repo = params.has('demo') || !location.hostname.endsWith('.github.io') ? null
+    : `https://raw.githubusercontent.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/main/docs/data/`;
+  const raw = (f) => (repo ? fetch(repo + f + bust).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null);
+  const [s1, t1, s2, t2] = await Promise.all([get('state.json'), get('trades.json'), raw('state.json'), raw('trades.json')]);
+  const at = (s) => (s?.lastRun ? new Date(s.lastRun.t).getTime() : 0);
+  const useRaw = s2 && at(s2) >= at(s1);
+  render(useRaw ? s2 : s1, (useRaw ? t2 : t1) || []);
 }
 
 function render(s, trades) {
@@ -130,7 +136,13 @@ function render(s, trades) {
   const eq = s.lastRun?.equity ?? s.cash;
   const total = eq - s.startingCash;
   const ageMin = (Date.now() - new Date(s.lastRun?.t)) / 60000;
-  $('status').innerHTML = ageMin < 12 ? '<span class="up">● Trading</span> · checks every 5 min' : `Resting · last check ${esc(s.lastRun?.et || '')}`;
+  const late = 20 * 60000;
+  const stalled = s.nextClose && Date.now() < new Date(s.nextClose) - 5 * 60000 && ageMin > 20;
+  const missedOpen = s.nextOpen && Date.now() > new Date(s.nextOpen).getTime() + late;
+  const demo = params.has('demo');
+  $('status').innerHTML = !demo && (stalled || missedOpen)
+    ? `<span class="down">⚠ Missed check-ins</span> · last check ${esc(s.lastRun?.et || '')}`
+    : ageMin < 16 ? '<span class="up">● Trading</span> · checks every 5 min' : `Resting · last check ${esc(s.lastRun?.et || '')}`;
   $('equity').textContent = money(eq);
   $('chg').innerHTML = `<span class="${cls(total)}">${money(total, true)} (${((total / s.startingCash) * 100).toFixed(1)}%)</span>`;
   $('since').textContent = s.startedAt ? `Started with $${s.startingCash} on ${new Date(s.startedAt).toLocaleDateString()}` : '';

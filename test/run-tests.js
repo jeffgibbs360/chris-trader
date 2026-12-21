@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { analyze } from '../src/strategy.js';
 import { findFVGs, findOrderBlocks, findBreakers } from '../src/ict.js';
 import { run } from '../src/chris.js';
+import { session } from '../src/session.js';
 
 const cfg = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url)));
 
@@ -158,5 +159,55 @@ function fakeAlpaca(barsBySym, getNow) {
   fs.mkdirSync(new URL('../test/sample-output/', import.meta.url), { recursive: true });
   fs.copyFileSync(path.join(dir, 'state.json'), new URL('../test/sample-output/state.json', import.meta.url));
   fs.copyFileSync(path.join(dir, 'trades.json'), new URL('../test/sample-output/trades.json', import.meta.url));
+}
+
+// ---------- 4. one wake-up covers the whole session ----------
+{
+  const H = 3600000;
+  const open = Date.UTC(2026, 11, 22, 14, 30);
+  const close = Date.UTC(2026, 11, 22, 21, 0);
+  const nextDay = open + 24 * H;
+  // Plays a day from one wake-up, starting a new session whenever Chris hands off.
+  async function playDay(startMs, { failAt = [], breakAt = Infinity } = {}) {
+    let t = startMs;
+    let calls = 0;
+    const beats = [];
+    const ends = [];
+    const api = { clock: async () => {
+      calls++;
+      if (failAt.includes(calls) || t >= breakAt) throw new Error('network blip');
+      const isOpen = t >= open && t < close;
+      return { is_open: isOpen, next_open: new Date(t < open ? open : nextDay).toISOString() };
+    } };
+    for (let i = 0; i < 5; i++) {
+      const began = t;
+      const r = await session({
+        api, beat: async (d) => { beats.push(d.getTime()); t += 4000; }, save: async () => { t += 2000; },
+        handoff: async () => {}, nowMs: () => t, sleep: async (ms) => { t += ms; }, log: () => {},
+      });
+      ends.push(r.reason);
+      assert.ok(t - began < 345 * 60000, 'stays under the job time limit');
+      if (r.reason !== 'handoff') break;
+      t += 60000; // time for the fresh run to start
+    }
+    return { beats, ends };
+  }
+  const gap = (b) => Math.max(...b.slice(1).map((x, i) => x - b[i])) / 60000;
+
+  const early = await playDay(open - 4 * H);
+  assert.ok(early.beats[0] - open < 60000, 'waits, then checks right at the open');
+  assert.ok(early.beats.length >= 78, 'covers all 78 five-minute candles');
+  assert.ok(gap(early.beats) <= 6, 'no gap over 6 minutes, even across handoffs');
+  assert.ok(close - early.beats.at(-1) <= 6 * 60000 && early.beats.at(-1) < close, 'keeps going to the close');
+  assert.equal(early.ends.at(-1), 'closed');
+
+  const late = await playDay(open + 1 * H);
+  assert.ok(gap(late.beats) <= 6 && close - late.beats.at(-1) <= 6 * 60000, 'late wake-up still runs to the close');
+  const blip = await playDay(open - 0.5 * H, { failAt: [10, 11, 12] });
+  assert.ok(gap(blip.beats) <= 10, 'survives network errors');
+  const after = await playDay(close + 21 * 60000);
+  assert.deepEqual([after.beats.length, after.ends], [0, ['closed']], 'rests after the close');
+  await assert.rejects(playDay(open - 0.5 * H, { breakAt: open + H }), /network blip/, 'stops loudly if Alpaca stays down');
+  console.log(`✓ one wake-up → ${early.beats.length} checks, open to close (${early.ends.length} runs, longest gap ${gap(early.beats).toFixed(1)} min)`);
 }
 console.log('All tests passed.');

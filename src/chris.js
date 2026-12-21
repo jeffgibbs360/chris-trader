@@ -1,4 +1,4 @@
-// Chris — one "heartbeat". GitHub Actions runs this every 5 minutes in market hours.
+// Chris — one "heartbeat". src/session.js runs this every 5 minutes in market hours.
 // Each run: read the market, manage the open position, maybe take a new trade, save his journal.
 
 import fs from 'node:fs';
@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { alpaca } from './alpaca.js';
 import { analyze, exitCheck } from './strategy.js';
-import { et, hhmm } from './time.js';
+import { et, hhmm, OPEN } from './time.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
@@ -121,7 +121,12 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
   if (state.day?.date !== today) {
     state.day = { date: today, trades: 0, pnl: 0 };
     journal(`Good morning. New trading day ${today}. Cash ${money(state.cash)}.`);
+    const late = minutes - OPEN;
+    if (late >= 15) journal(`I woke up ${late} minutes after the open, so I missed part of today.`);
   }
+
+  state.nextClose = clock.next_close ?? null;
+  state.nextOpen = clock.next_open ?? null; // lets the dashboard spot a missed day
 
   // 1. Read the market (completed 5-minute bars only).
   const start = new Date(now.getTime() - 6 * 24 * 3600 * 1000).toISOString();

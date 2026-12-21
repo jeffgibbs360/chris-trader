@@ -51,6 +51,7 @@ Want a preview before Monday? Open the dashboard with `?demo` on the end. It sho
 - `src/strategy.js`: Chris's brain (scoring + exits)
 - `src/ict.js`: order blocks, FVGs, breakers, gaps
 - `src/indicators.js`: VWAP, Bollinger Bands
+- `src/session.js`: keeps Chris running from open to close
 - `src/chris.js`: one heartbeat (read market → manage position → maybe trade → save)
 - `src/alpaca.js`: paper API client
 - `docs/`: dashboard (GitHub Pages)
@@ -59,5 +60,6 @@ Want a preview before Monday? Open the dashboard with `?demo` on the end. It sho
 ## Notes
 
 - Free Alpaca data uses the IEX feed, so volume is a slice of the whole market. VWAP is a close approximation, not exact.
-- GitHub's scheduler can run a few minutes late at busy times.
+- GitHub's scheduler can run hours late or skip runs. Chris only needs one wake-up a day: he waits for the open, checks every 5 minutes until the close, and hands off to a fresh run before GitHub's 6-hour job limit.
+- To wake him yourself, open **Actions → Chris heartbeat → Run workflow** in the 5 hours before the open. Extra wake-ups queue as backups, and older queued ones show as "cancelled". That's normal.
 - One week of results is a small sample. Treat it as a test of whether Chris works, not proof that the strategy works.

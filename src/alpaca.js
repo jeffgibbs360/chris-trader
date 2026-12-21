@@ -11,7 +11,7 @@ export function alpaca({ keyId, secret, fetchImpl = fetch }) {
   };
 
   async function call(base, path, opts = {}) {
-    const res = await fetchImpl(base + path, { ...opts, headers });
+    const res = await fetchImpl(base + path, { ...opts, headers, signal: AbortSignal.timeout(30000) });
     const text = await res.text();
     if (!res.ok) throw new Error(`Alpaca ${opts.method || 'GET'} ${path} → ${res.status}: ${text.slice(0, 300)}`);
     return text ? JSON.parse(text) : null;

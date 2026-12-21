@@ -2,14 +2,17 @@ name: Chris heartbeat
 
 on:
   schedule:
-    # Every 5 minutes, 13:00–21:59 UTC, Mon–Fri. Covers 9:30–4:00 ET in both
-    # summer and winter time; Chris checks Alpaca's market clock and rests when closed.
-    - cron: '*/5 13-21 * * 1-5'
+    # Wake-up attempts, Mon–Fri, from 4–5 hours before the open until the afternoon.
+    # GitHub often starts these late or skips them, so there are many. Only one needs to land:
+    # Chris then waits for the open and keeps himself running until the close.
+    - cron: '3,13,23,33,43,53 9-20 * * 1-5'
   workflow_dispatch: {}
 
 permissions:
   contents: write
+  actions: write # lets Chris start his own follow-on run
 
+# One Chris at a time. Extra wake-ups queue behind him as a backup (older queued ones show as "cancelled").
 concurrency:
   group: chris
   cancel-in-progress: false
@@ -17,26 +20,20 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main # always the latest journal, even if this run sat in the queue
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Chris checks the market
+      - name: Chris works the session
         env:
           ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: node src/chris.js
-      - name: Save Chris's journal
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           git config user.name "chris-bot"
           git config user.email "chris-bot@users.noreply.github.com"
-          git add docs/data
-          if git diff --cached --quiet; then
-            echo "Nothing new."
-          else
-            git commit -m "Chris update $(date -u +%H:%M)"
-            git pull --rebase
-            git push
-          fi
+          node src/session.js
