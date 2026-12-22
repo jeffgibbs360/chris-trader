@@ -1,1 +1,29 @@
-[]
+[
+  {
+    "id": "2026-12-22-1",
+    "underlying": "SPY",
+    "side": "call",
+    "contract": "SPY261223C00730000",
+    "strike": 730,
+    "expiration": "2026-12-23",
+    "qty": 1,
+    "entryTime": "2026-12-22T14:45:15.220Z",
+    "entryPrice": 1.63,
+    "lastMid": 1.355,
+    "entryUnderlying": 727.87,
+    "entryScore": 5,
+    "entryReasons": [
+      "Tapped bullish FVG 726.94–731.38",
+      "Above VWAP 727.68",
+      "Bullish reaction candle",
+      "Bounced off lower Bollinger 727.99",
+      "Unfilled gap above, target 731.55"
+    ],
+    "delta": 0.3669,
+    "exitTime": "2026-12-22T14:55:15.216Z",
+    "exitPrice": 1.27,
+    "exitReason": "Lost VWAP (726.84 < 727.57)",
+    "pnl": -35.999999999999986,
+    "pnlPct": -22.08588957055214
+  }
+]
