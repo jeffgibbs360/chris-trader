@@ -1,34 +1,12 @@
 {
   "name": "Chris",
   "startingCash": 500,
-  "cash": 246,
-  "position": {
-    "id": "2026-12-22-3",
-    "underlying": "SPY",
-    "side": "call",
-    "contract": "SPY261223C00730000",
-    "strike": 730,
-    "expiration": "2026-12-23",
-    "qty": 1,
-    "entryTime": "2026-12-22T15:40:15.227Z",
-    "entryPrice": 1.58,
-    "lastMid": 1.125,
-    "entryUnderlying": 727.965,
-    "entryScore": 8,
-    "entryReasons": [
-      "Tapped bullish FVG 727.00–728.01",
-      "Tapped bullish OB 726.24–727.43",
-      "Tapped bullish Breaker 726.58–727.46",
-      "Above VWAP 727.37",
-      "Bullish reaction candle",
-      "Unfilled gap above, target 731.55"
-    ],
-    "delta": 0.3717
-  },
+  "cash": 345,
+  "position": null,
   "day": {
     "date": "2026-12-22",
     "trades": 3,
-    "pnl": -96
+    "pnl": -155
   },
   "equityHistory": [
     {
@@ -118,9 +96,17 @@
     {
       "t": "2026-12-22T16:15:15.168Z",
       "equity": 358.5
+    },
+    {
+      "t": "2026-12-22T16:20:15.219Z",
+      "equity": 345
     }
   ],
   "journal": [
+    {
+      "t": "2026-12-22T16:20:15.219Z",
+      "msg": "Closed SPY CALL 730 at $0.99 — Stop loss -38%. P&L −$59.00."
+    },
     {
       "t": "2026-12-22T15:40:15.227Z",
       "msg": "Bought 1× SPY 730 CALL exp 2026-12-23 at $1.58 ($158.00). Why: Tapped bullish FVG 727.00–728.01; Tapped bullish OB 726.24–727.43; Tapped bullish Breaker 726.58–727.46; Above VWAP 727.37; Bullish reaction candle; Unfilled gap above, target 731.55."
@@ -157,13 +143,13 @@
   "scans": [
     {
       "symbol": "SPY",
-      "time": "2026-12-22T16:10:00Z",
-      "price": 726.81,
-      "vwap": 727.3611055534022,
+      "time": "2026-12-22T16:15:00Z",
+      "price": 726.4,
+      "vwap": 727.3221267935105,
       "bb": {
-        "mid": 727.4075,
-        "upper": 728.7156532784808,
-        "lower": 726.0993467215193
+        "mid": 727.348,
+        "upper": 728.7240283427313,
+        "lower": 725.9719716572686
       },
       "gap": {
         "dir": "down",
@@ -188,7 +174,7 @@
       "bear": {
         "score": 2,
         "reasons": [
-          "Below VWAP 727.36",
+          "Below VWAP 727.32",
           "Bearish reaction candle"
         ],
         "hasZone": false,
@@ -206,13 +192,13 @@
     },
     {
       "symbol": "QQQ",
-      "time": "2026-12-22T16:10:00Z",
-      "price": 665.89,
-      "vwap": 667.4662024590413,
+      "time": "2026-12-22T16:15:00Z",
+      "price": 665.455,
+      "vwap": 667.4383437419137,
       "bb": {
-        "mid": 667.2629999999998,
-        "upper": 669.1493096246372,
-        "lower": 665.3766903753624
+        "mid": 667.1552499999998,
+        "upper": 669.1902966210873,
+        "lower": 665.1202033789123
       },
       "gap": {
         "dir": "down",
@@ -221,7 +207,7 @@
         "sizePct": -1.143855922828443,
         "filled": false
       },
-      "liveZones": 14,
+      "liveZones": 16,
       "bull": {
         "score": 3,
         "reasons": [
@@ -235,7 +221,7 @@
       "bear": {
         "score": 2,
         "reasons": [
-          "Below VWAP 667.47",
+          "Below VWAP 667.44",
           "Bearish reaction candle"
         ],
         "hasZone": false,
@@ -251,13 +237,13 @@
     },
     {
       "symbol": "IWM",
-      "time": "2026-12-22T16:10:00Z",
-      "price": 265.735,
-      "vwap": 266.18571391826856,
+      "time": "2026-12-22T16:15:00Z",
+      "price": 265.6,
+      "vwap": 266.17725809083083,
       "bb": {
-        "mid": 266.06,
-        "upper": 266.6754348056456,
-        "lower": 265.4445651943544
+        "mid": 266.0145,
+        "upper": 266.6246630929514,
+        "lower": 265.4043369070486
       },
       "gap": {
         "dir": "down",
@@ -281,7 +267,7 @@
       "bear": {
         "score": 2,
         "reasons": [
-          "Below VWAP 266.19",
+          "Below VWAP 266.18",
           "Bearish reaction candle"
         ],
         "hasZone": false,
@@ -298,9 +284,9 @@
     }
   ],
   "lastRun": {
-    "t": "2026-12-22T16:15:15.168Z",
-    "et": "2026-12-22 11:15 ET",
-    "equity": 358.5
+    "t": "2026-12-22T16:20:15.219Z",
+    "et": "2026-12-22 11:20 ET",
+    "equity": 345
   },
   "startedAt": "2026-12-22T14:30:15.232Z",
   "nextClose": "2026-12-22T16:00:00-05:00",
