@@ -1,5 +1,30 @@
 [
   {
+    "id": "2026-12-22-2",
+    "underlying": "IWM",
+    "side": "put",
+    "contract": "IWM261223P00265000",
+    "strike": 265,
+    "expiration": "2026-12-23",
+    "qty": 2,
+    "entryTime": "2026-12-22T15:05:15.377Z",
+    "entryPrice": 0.89,
+    "lastMid": 0.565,
+    "entryUnderlying": 265.52,
+    "entryScore": 4,
+    "entryReasons": [
+      "Tapped bearish Breaker 265.77–266.14",
+      "Below VWAP 266.21",
+      "Bearish reaction candle"
+    ],
+    "delta": -0.4179,
+    "exitTime": "2026-12-22T15:15:15.221Z",
+    "exitPrice": 0.59,
+    "exitReason": "Stop loss -37%",
+    "pnl": -60.00000000000001,
+    "pnlPct": -33.70786516853933
+  },
+  {
     "id": "2026-12-22-1",
     "underlying": "SPY",
     "side": "call",
