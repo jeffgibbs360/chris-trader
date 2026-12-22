@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { alpaca } from './alpaca.js';
 import { run } from './chris.js';
+import { notifier } from './notify.js';
 
 const MIN = 60 * 1000;
 export const LIMITS = {
@@ -22,17 +23,19 @@ const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Next check: just after the next 5-minute candle closes.
 export const nextBeat = (t, l = LIMITS) => Math.floor((t - l.barLagMs) / l.beatMs + 1) * l.beatMs + l.barLagMs;
 
-export async function session({ api, beat, save, handoff, nowMs = Date.now, sleep = realSleep, limits = LIMITS, log = console.log }) {
+export async function session({ api, beat, save, handoff, notify = async () => {}, nowMs = Date.now, sleep = realSleep, limits = LIMITS, log = console.log }) {
   const started = nowMs();
   let failures = 0;
   let beats = 0;
+  await notify([]); // sets up the alert thread the first time
 
   while (true) {
     let wakeAt;
+    let alerts = [];
     try {
       const clock = await api.clock();
       if (clock.is_open) {
-        await beat(new Date(nowMs()));
+        alerts = (await beat(new Date(nowMs())))?.alerts ?? [];
         beats++;
         wakeAt = nextBeat(nowMs(), limits);
       } else {
@@ -54,6 +57,7 @@ export async function session({ api, beat, save, handoff, nowMs = Date.now, slee
       wakeAt = nowMs() + MIN;
     }
     await save();
+    await notify(alerts); // also retries anything unsent
 
     if (wakeAt >= started + limits.maxSessionMs) {
       log('Near GitHub\'s time limit. Handing off to a fresh run.');
@@ -106,7 +110,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(1);
   }
   const api = alpaca({ keyId, secret });
-  session({ api, beat: (now) => run({ api, now }), save: async () => saveJournal(), handoff: requestNextRun })
+  const alertsTo = notifier({ repo: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
+  session({ api, beat: (now) => run({ api, now }), save: async () => saveJournal(), handoff: requestNextRun, notify: alertsTo.send })
     .then((r) => console.log(`Session over: ${r.reason}, ${r.beats} checks.`))
     .catch((e) => { console.error(e); process.exit(1); });
 }

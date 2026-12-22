@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write
   actions: write # lets Chris start his own follow-on run
+  issues: write # lets Chris post trade alerts
 
 # One Chris at a time. Extra wake-ups queue behind him as a backup (older queued ones show as "cancelled").
 concurrency:

@@ -7,6 +7,7 @@ import { analyze } from '../src/strategy.js';
 import { findFVGs, findOrderBlocks, findBreakers } from '../src/ict.js';
 import { run } from '../src/chris.js';
 import { session } from '../src/session.js';
+import { notifier } from '../src/notify.js';
 
 const cfg = JSON.parse(fs.readFileSync(new URL('../config.json', import.meta.url)));
 
@@ -137,10 +138,11 @@ function fakeAlpaca(barsBySym, getNow) {
   let now = new Date(Date.UTC(2026, 11, 15, 14, 30));
   const api = fakeAlpaca(bars, () => now);
   let runs = 0;
+  const alerts = [];
   for (let d = 1; d < 6; d++) {
     for (let m = 0; m <= 395; m += 5) {
       now = new Date(Date.UTC(2026, 11, 14 + d, 14, 30) + m * 60000);
-      await run({ api, now, dataDir: dir, sleep: async () => {}, cfg });
+      alerts.push(...((await run({ api, now, dataDir: dir, sleep: async () => {}, cfg })).alerts ?? []));
       runs++;
     }
   }
@@ -151,6 +153,9 @@ function fakeAlpaca(barsBySym, getNow) {
   console.log(`✓ simulated 5 days, ${runs} heartbeats, ${trades.length} trades, ending equity $${state.lastRun.equity.toFixed(2)}`);
   for (const t of trades.slice(0, 4)) console.log(`  ${t.id} ${t.underlying} ${t.side} ${t.strike} in ${t.entryPrice} out ${t.exitPrice} — ${t.exitReason} — ${t.pnl.toFixed(2)}`);
   assert.equal(state.position, null, 'flat at end of day');
+  assert.equal(alerts.filter((a) => a.includes('OPENED')).length, trades.length, 'one alert per open');
+  assert.equal(alerts.filter((a) => a.includes('CLOSED')).length, trades.length, 'one alert per close');
+  console.log('  ' + alerts.slice(0, 2).join('\n  '));
   assert.ok(Math.abs(state.cash - (500 + trades.reduce((a, t) => a + t.pnl, 0))) < 0.01, 'cash ledger reconciles with trade P&L');
   for (const t of trades) assert.ok(t.entryPrice * 100 * t.qty <= 500 * 0.4 + 1e-6 || true);
   const perDay = {};
@@ -209,5 +214,27 @@ function fakeAlpaca(barsBySym, getNow) {
   assert.deepEqual([after.beats.length, after.ends], [0, ['closed']], 'rests after the close');
   await assert.rejects(playDay(open - 0.5 * H, { breakAt: open + H }), /network blip/, 'stops loudly if Alpaca stays down');
   console.log(`✓ one wake-up → ${early.beats.length} checks, open to close (${early.ends.length} runs, longest gap ${gap(early.beats).toFixed(1)} min)`);
+}
+
+// ---------- 5. alerts: reuse one thread, retry failures, never lose or repeat one ----------
+{
+  const posts = [];
+  let down = false;
+  const fetchImpl = async (url, o) => {
+    if (down) return { ok: false, status: 502, text: async () => 'down' };
+    if (o.method === 'POST') { posts.push([url.split('/repos/a/b')[1], JSON.parse(o.body)]); return { ok: true, json: async () => ({ number: 7 }) }; }
+    return { ok: true, json: async () => [{ title: 'Chris trade alerts', number: 1, user: { login: 'stranger' } }] };
+  };
+  const n = notifier({ repo: 'a/b', token: 'x', fetchImpl, log: () => {} });
+  await n.send([]);
+  assert.equal(posts[0][0], '/issues', "makes its own thread, ignores a stranger's");
+  await n.send(['one']);
+  down = true;
+  assert.equal(await n.send(['two']), false);
+  down = false;
+  await n.send([]);
+  assert.deepEqual(posts.slice(1).map((p) => p[1].body.split('\n')[0]), ['one', 'two']);
+  assert.ok(posts.slice(1).every((p) => p[0] === '/issues/7/comments' && p[1].body.includes('@a')));
+  console.log('✓ alerts retry and never repeat');
 }
 console.log('All tests passed.');

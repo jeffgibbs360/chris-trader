@@ -106,6 +106,8 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
     console.log(msg);
   };
 
+  const alerts = []; // position opened / closed, sent to Jeff's phone by src/session.js
+
   const clock = await api.clock();
   if (!clock.is_open) {
     console.log('Market closed — Chris is resting.');
@@ -159,6 +161,7 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
           pnl, pnlPct: ((fill.price - p.entryPrice) / p.entryPrice) * 100,
         });
         journal(`Closed ${p.underlying} ${p.side.toUpperCase()} ${p.strike} at ${money(fill.price)} — ${reason}. P&L ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}.`);
+        alerts.push(`${pnl >= 0 ? '🟢' : '🔴'} **CLOSED ${p.underlying} $${p.strike} ${p.side.toUpperCase()}** ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}: in at ${money(p.entryPrice)}, out at ${money(fill.price)} (${fill.qty}×). ${reason}. Today ${state.day.pnl >= 0 ? '+' : '−'}${money(Math.abs(state.day.pnl))}, account ${money(state.cash)}.`);
         state.position = null;
       } else {
         journal(`Tried to close ${p.contract} (${reason}) but the sell didn't fill. Will retry next run.`);
@@ -201,6 +204,7 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
           delta: pick.delta ?? null,
         };
         journal(`Bought ${fill.qty}× ${sig.symbol} ${pick.strike} ${sig.decision.toUpperCase()} exp ${pick.expiration} at ${money(fill.price)} (${money(fill.price * 100 * fill.qty)}). Why: ${sig.reasons.join('; ')}.`);
+        alerts.push(`🔵 **OPENED ${sig.symbol} $${pick.strike} ${sig.decision.toUpperCase()}** ${fill.qty}× at ${money(fill.price)} (${money(fill.price * 100 * fill.qty)}), expires ${pick.expiration}. Score ${sig.score}. Trade ${state.day.trades} of ${cfg.maxTradesPerDay} today. Why: ${sig.reasons.join('; ')}.`);
         break;
       }
     }
@@ -222,7 +226,7 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
   fs.mkdirSync(dataDir, { recursive: true });
   fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
   fs.writeFileSync(tradesFile, JSON.stringify(trades, null, 2));
-  return { state, trades };
+  return { state, trades, alerts };
 }
 
 // CLI entry (GitHub Actions)

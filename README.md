@@ -52,6 +52,7 @@ Want a preview before Monday? Open the dashboard with `?demo` on the end. It sho
 - `src/ict.js`: order blocks, FVGs, breakers, gaps
 - `src/indicators.js`: VWAP, Bollinger Bands
 - `src/session.js`: keeps Chris running from open to close
+- `src/notify.js`: trade alerts, posted to a GitHub issue that tags you
 - `src/chris.js`: one heartbeat (read market → manage position → maybe trade → save)
 - `src/alpaca.js`: paper API client
 - `docs/`: dashboard (GitHub Pages)
