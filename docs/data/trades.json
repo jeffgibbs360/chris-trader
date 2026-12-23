@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-23-2",
+    "underlying": "IWM",
+    "side": "call",
+    "contract": "IWM261224C00266000",
+    "strike": 266,
+    "expiration": "2026-12-24",
+    "qty": 1,
+    "entryTime": "2026-12-23T18:10:15.119Z",
+    "entryPrice": 0.62,
+    "lastMid": 0.955,
+    "entryUnderlying": 265.68,
+    "entryScore": 5,
+    "entryReasons": [
+      "Tapped bullish FVG 265.54–265.65",
+      "Tapped bullish OB 265.48–265.54",
+      "Above VWAP 265.40",
+      "Bullish reaction candle"
+    ],
+    "delta": 0.439,
+    "exitTime": "2026-12-23T18:40:15.083Z",
+    "exitPrice": 0.88,
+    "exitReason": "Take profit +54%",
+    "pnl": 26,
+    "pnlPct": 41.935483870967744
+  },
+  {
     "id": "2026-12-23-1",
     "underlying": "IWM",
     "side": "put",
