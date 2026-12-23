@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-23-3",
+    "underlying": "SPY",
+    "side": "call",
+    "contract": "SPY261224C00734000",
+    "strike": 734,
+    "expiration": "2026-12-24",
+    "qty": 1,
+    "entryTime": "2026-12-23T19:00:15.302Z",
+    "entryPrice": 1.24,
+    "lastMid": 1.43,
+    "entryUnderlying": 733.01,
+    "entryScore": 5,
+    "entryReasons": [
+      "Tapped bullish FVG 732.65–732.78",
+      "Tapped bullish Breaker 732.00–732.81",
+      "Above VWAP 730.22",
+      "Bullish reaction candle"
+    ],
+    "delta": 0.4143,
+    "exitTime": "2026-12-23T20:45:15.326Z",
+    "exitPrice": 1.45,
+    "exitReason": "Market closing soon — flat before close",
+    "pnl": 20.999999999999996,
+    "pnlPct": 16.935483870967737
+  },
+  {
     "id": "2026-12-23-2",
     "underlying": "IWM",
     "side": "call",
