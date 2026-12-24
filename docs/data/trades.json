@@ -1,5 +1,30 @@
 [
   {
+    "id": "2026-12-24-2",
+    "underlying": "QQQ",
+    "side": "call",
+    "contract": "QQQ261228C00686000",
+    "strike": 686,
+    "expiration": "2026-12-28",
+    "qty": 1,
+    "entryTime": "2026-12-24T15:25:15.304Z",
+    "entryPrice": 1.29,
+    "lastMid": 0.89,
+    "entryUnderlying": 682.47,
+    "entryScore": 4,
+    "entryReasons": [
+      "Tapped bullish OB 681.75–682.40",
+      "Above VWAP 681.69",
+      "Bullish reaction candle"
+    ],
+    "delta": 0.3135,
+    "exitTime": "2026-12-24T16:45:15.307Z",
+    "exitPrice": 0.84,
+    "exitReason": "Stop loss -31%",
+    "pnl": -45.00000000000001,
+    "pnlPct": -34.88372093023256
+  },
+  {
     "id": "2026-12-24-1",
     "underlying": "IWM",
     "side": "call",
