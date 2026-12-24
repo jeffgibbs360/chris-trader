@@ -1,5 +1,32 @@
 [
   {
+    "id": "2026-12-24-3",
+    "underlying": "SPY",
+    "side": "call",
+    "contract": "SPY261228C00741000",
+    "strike": 741,
+    "expiration": "2026-12-28",
+    "qty": 1,
+    "entryTime": "2026-12-24T16:50:15.236Z",
+    "entryPrice": 1.19,
+    "lastMid": 1.0350000000000001,
+    "entryUnderlying": 739.39,
+    "entryScore": 6,
+    "entryReasons": [
+      "Tapped bullish FVG 738.95–739.19",
+      "Tapped bullish OB 739.13–739.57",
+      "Above VWAP 739.11",
+      "Bullish reaction candle",
+      "Bounced off lower Bollinger 739.26"
+    ],
+    "delta": 0.3925,
+    "exitTime": "2026-12-24T17:45:15.318Z",
+    "exitPrice": 1.06,
+    "exitReason": "Market closing soon — flat before close",
+    "pnl": -12.99999999999999,
+    "pnlPct": -10.924369747899151
+  },
+  {
     "id": "2026-12-24-2",
     "underlying": "QQQ",
     "side": "call",
