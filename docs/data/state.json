@@ -12,7 +12,7 @@
     "qty": 2,
     "entryTime": "2026-12-24T14:55:15.485Z",
     "entryPrice": 0.53,
-    "lastMid": 0.7,
+    "lastMid": 0.67,
     "entryUnderlying": 268.05,
     "entryScore": 5,
     "entryReasons": [
@@ -696,6 +696,10 @@
     {
       "t": "2026-12-24T15:05:15.361Z",
       "equity": 401
+    },
+    {
+      "t": "2026-12-24T15:10:15.261Z",
+      "equity": 395
     }
   ],
   "journal": [
@@ -879,13 +883,13 @@
   "scans": [
     {
       "symbol": "SPY",
-      "time": "2026-12-24T15:00:00Z",
-      "price": 739.295,
-      "vwap": 738.0506987755405,
+      "time": "2026-12-24T15:05:00Z",
+      "price": 739.4,
+      "vwap": 738.1446045638851,
       "bb": {
-        "mid": 735.14175,
-        "upper": 740.1922175773635,
-        "lower": 730.0912824226365
+        "mid": 735.46875,
+        "upper": 740.7284808628864,
+        "lower": 730.2090191371136
       },
       "gap": {
         "dir": "up",
@@ -894,11 +898,11 @@
         "sizePct": 0.2974893802417963,
         "filled": false
       },
-      "liveZones": 34,
+      "liveZones": 31,
       "bull": {
         "score": 2,
         "reasons": [
-          "Above VWAP 738.05",
+          "Above VWAP 738.14",
           "Bullish reaction candle"
         ],
         "hasZone": false,
@@ -917,19 +921,19 @@
       "decision": "none",
       "score": 2,
       "reasons": [
-        "Above VWAP 738.05",
+        "Above VWAP 738.14",
         "Bullish reaction candle"
       ]
     },
     {
       "symbol": "QQQ",
-      "time": "2026-12-24T15:00:00Z",
-      "price": 682.56,
-      "vwap": 681.4842635153491,
+      "time": "2026-12-24T15:05:00Z",
+      "price": 682.555,
+      "vwap": 681.5426814168403,
       "bb": {
-        "mid": 677.9189999999999,
-        "upper": 683.7134582145355,
-        "lower": 672.1245417854642
+        "mid": 678.2907499999999,
+        "upper": 684.2702627518886,
+        "lower": 672.3112372481112
       },
       "gap": {
         "dir": "up",
@@ -938,11 +942,11 @@
         "sizePct": 0.269488046543898,
         "filled": false
       },
-      "liveZones": 36,
+      "liveZones": 34,
       "bull": {
         "score": 2,
         "reasons": [
-          "Above VWAP 681.48",
+          "Above VWAP 681.54",
           "Bullish reaction candle"
         ],
         "hasZone": false,
@@ -961,19 +965,19 @@
       "decision": "none",
       "score": 2,
       "reasons": [
-        "Above VWAP 681.48",
+        "Above VWAP 681.54",
         "Bullish reaction candle"
       ]
     },
     {
       "symbol": "IWM",
-      "time": "2026-12-24T15:00:00Z",
-      "price": 268.295,
-      "vwap": 267.7366341661074,
+      "time": "2026-12-24T15:05:00Z",
+      "price": 268.58,
+      "vwap": 267.75140999349566,
       "bb": {
-        "mid": 267.00275,
-        "upper": 268.5399600539614,
-        "lower": 265.4655399460386
+        "mid": 267.11525,
+        "upper": 268.76431481073365,
+        "lower": 265.46618518926635
       },
       "gap": {
         "dir": "up",
@@ -984,14 +988,12 @@
       },
       "liveZones": 25,
       "bull": {
-        "score": 5,
+        "score": 2,
         "reasons": [
-          "Tapped bullish FVG 267.56–268.01",
-          "Tapped bullish Breaker 267.85–267.99",
-          "Above VWAP 267.74",
+          "Above VWAP 267.75",
           "Bullish reaction candle"
         ],
-        "hasZone": true,
+        "hasZone": false,
         "vwapOk": true,
         "reaction": true
       },
@@ -1002,20 +1004,18 @@
         "vwapOk": false,
         "reaction": false
       },
-      "decision": "call",
-      "score": 5,
+      "decision": "none",
+      "score": 2,
       "reasons": [
-        "Tapped bullish FVG 267.56–268.01",
-        "Tapped bullish Breaker 267.85–267.99",
-        "Above VWAP 267.74",
+        "Above VWAP 267.75",
         "Bullish reaction candle"
       ]
     }
   ],
   "lastRun": {
-    "t": "2026-12-24T15:05:15.361Z",
-    "et": "2026-12-24 10:05 ET",
-    "equity": 401
+    "t": "2026-12-24T15:10:15.261Z",
+    "et": "2026-12-24 10:10 ET",
+    "equity": 395
   },
   "startedAt": "2026-12-22T14:30:15.232Z",
   "nextClose": "2026-12-24T13:00:00-05:00",
