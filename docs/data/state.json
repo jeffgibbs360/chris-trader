@@ -12,7 +12,7 @@
     "qty": 1,
     "entryTime": "2026-12-28T14:50:15.059Z",
     "entryPrice": 0.78,
-    "lastMid": 0.725,
+    "lastMid": 0.9299999999999999,
     "entryUnderlying": 267.63,
     "entryScore": 5,
     "entryReasons": [
@@ -880,6 +880,10 @@
     {
       "t": "2026-12-28T15:25:15.095Z",
       "equity": 345.5
+    },
+    {
+      "t": "2026-12-28T15:30:15.037Z",
+      "equity": 366
     }
   ],
   "journal": [
@@ -1111,13 +1115,13 @@
   "scans": [
     {
       "symbol": "SPY",
-      "time": "2026-12-28T15:20:00Z",
-      "price": 736.82,
-      "vwap": 735.9583209468354,
+      "time": "2026-12-28T15:25:00Z",
+      "price": 737.35,
+      "vwap": 735.9987335932749,
       "bb": {
-        "mid": 737.8090000000001,
-        "upper": 741.5013713247723,
-        "lower": 734.1166286752278
+        "mid": 737.677,
+        "upper": 741.2343436718991,
+        "lower": 734.119656328101
       },
       "gap": {
         "dir": "down",
@@ -1128,45 +1132,46 @@
       },
       "liveZones": 29,
       "bull": {
-        "score": 5,
+        "score": 6,
         "reasons": [
           "Tapped bullish FVG 734.78–737.18",
           "Tapped bullish Breaker 736.16–737.30",
-          "Above VWAP 735.96",
+          "Above VWAP 736.00",
+          "Bullish reaction candle",
           "Unfilled gap above, target 740.08"
         ],
         "hasZone": true,
         "vwapOk": true,
-        "reaction": false
+        "reaction": true
       },
       "bear": {
-        "score": 2,
+        "score": 1,
         "reasons": [
-          "Tapped bearish FVG 737.30–738.90",
-          "Bearish reaction candle"
+          "Tapped bearish FVG 737.30–738.90"
         ],
         "hasZone": true,
         "vwapOk": false,
-        "reaction": true
+        "reaction": false
       },
-      "decision": "none",
-      "score": 5,
+      "decision": "call",
+      "score": 6,
       "reasons": [
         "Tapped bullish FVG 734.78–737.18",
         "Tapped bullish Breaker 736.16–737.30",
-        "Above VWAP 735.96",
+        "Above VWAP 736.00",
+        "Bullish reaction candle",
         "Unfilled gap above, target 740.08"
       ]
     },
     {
       "symbol": "QQQ",
-      "time": "2026-12-28T15:20:00Z",
-      "price": 675.63,
-      "vwap": 674.8189993156649,
+      "time": "2026-12-28T15:25:00Z",
+      "price": 676.31,
+      "vwap": 674.8898765453871,
       "bb": {
-        "mid": 677.6164999999999,
-        "upper": 683.746540864464,
-        "lower": 671.4864591355357
+        "mid": 677.3337499999999,
+        "upper": 683.1489979525811,
+        "lower": 671.5185020474187
       },
       "gap": {
         "dir": "down",
@@ -1177,43 +1182,44 @@
       },
       "liveZones": 21,
       "bull": {
-        "score": 3,
+        "score": 4,
         "reasons": [
-          "Tapped bullish FVG 675.07–675.64",
-          "Above VWAP 674.82",
+          "Tapped bullish FVG 675.58–676.30",
+          "Above VWAP 674.89",
+          "Bullish reaction candle",
           "Unfilled gap above, target 679.83"
         ],
         "hasZone": true,
         "vwapOk": true,
-        "reaction": false
+        "reaction": true
       },
       "bear": {
-        "score": 2,
+        "score": 1,
         "reasons": [
-          "Tapped bearish FVG 676.11–680.95",
-          "Bearish reaction candle"
+          "Tapped bearish FVG 676.11–680.95"
         ],
         "hasZone": true,
         "vwapOk": false,
-        "reaction": true
+        "reaction": false
       },
-      "decision": "none",
-      "score": 3,
+      "decision": "call",
+      "score": 4,
       "reasons": [
-        "Tapped bullish FVG 675.07–675.64",
-        "Above VWAP 674.82",
+        "Tapped bullish FVG 675.58–676.30",
+        "Above VWAP 674.89",
+        "Bullish reaction candle",
         "Unfilled gap above, target 679.83"
       ]
     },
     {
       "symbol": "IWM",
-      "time": "2026-12-28T15:20:00Z",
-      "price": 267.67,
-      "vwap": 267.61004037507814,
+      "time": "2026-12-28T15:25:00Z",
+      "price": 268.025,
+      "vwap": 267.62911409315547,
       "bb": {
-        "mid": 267.92749999999995,
-        "upper": 268.67755666452604,
-        "lower": 267.17744333547387
+        "mid": 267.90275,
+        "upper": 268.60405218165926,
+        "lower": 267.2014478183408
       },
       "gap": {
         "dir": "down",
@@ -1222,39 +1228,38 @@
         "sizePct": -0.24822695035459635,
         "filled": true
       },
-      "liveZones": 21,
+      "liveZones": 20,
       "bull": {
-        "score": 2,
+        "score": 3,
         "reasons": [
-          "Tapped bullish FVG 267.72–267.85",
-          "Above VWAP 267.61"
-        ],
-        "hasZone": true,
-        "vwapOk": true,
-        "reaction": false
-      },
-      "bear": {
-        "score": 2,
-        "reasons": [
-          "Bearish reaction candle",
-          "Lost Bollinger mid 267.93"
+          "Above VWAP 267.63",
+          "Bullish reaction candle",
+          "Reclaimed Bollinger mid 267.90"
         ],
         "hasZone": false,
-        "vwapOk": false,
+        "vwapOk": true,
         "reaction": true
       },
+      "bear": {
+        "score": 0,
+        "reasons": [],
+        "hasZone": false,
+        "vwapOk": false,
+        "reaction": false
+      },
       "decision": "none",
-      "score": 2,
+      "score": 3,
       "reasons": [
-        "Tapped bullish FVG 267.72–267.85",
-        "Above VWAP 267.61"
+        "Above VWAP 267.63",
+        "Bullish reaction candle",
+        "Reclaimed Bollinger mid 267.90"
       ]
     }
   ],
   "lastRun": {
-    "t": "2026-12-28T15:25:15.095Z",
-    "et": "2026-12-28 10:25 ET",
-    "equity": 345.5
+    "t": "2026-12-28T15:30:15.037Z",
+    "et": "2026-12-28 10:30 ET",
+    "equity": 366
   },
   "startedAt": "2026-12-22T14:30:15.232Z",
   "nextClose": "2026-12-28T16:00:00-05:00",
