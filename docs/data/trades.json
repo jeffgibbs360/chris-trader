@@ -1,5 +1,32 @@
 [
   {
+    "id": "2026-12-28-3",
+    "underlying": "SPY",
+    "side": "call",
+    "contract": "SPY261229C00739000",
+    "strike": 739,
+    "expiration": "2026-12-29",
+    "qty": 1,
+    "entryTime": "2026-12-28T16:35:15.142Z",
+    "entryPrice": 1.03,
+    "lastMid": 1.625,
+    "entryUnderlying": 736.755,
+    "entryScore": 5,
+    "entryReasons": [
+      "Tapped bullish FVG 734.37–736.31",
+      "Above VWAP 736.11",
+      "Bullish reaction candle",
+      "Reclaimed Bollinger mid 736.48",
+      "Unfilled gap above, target 740.08"
+    ],
+    "delta": 0.3296,
+    "exitTime": "2026-12-28T18:45:15.133Z",
+    "exitPrice": 1.59,
+    "exitReason": "Take profit +58%",
+    "pnl": 56.00000000000001,
+    "pnlPct": 54.36893203883496
+  },
+  {
     "id": "2026-12-28-2",
     "underlying": "SPY",
     "side": "put",
