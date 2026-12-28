@@ -1,5 +1,30 @@
 [
   {
+    "id": "2026-12-28-2",
+    "underlying": "SPY",
+    "side": "put",
+    "contract": "SPY261229P00733000",
+    "strike": 733,
+    "expiration": "2026-12-29",
+    "qty": 1,
+    "entryTime": "2026-12-28T16:10:15.144Z",
+    "entryPrice": 1.04,
+    "lastMid": 0.715,
+    "entryUnderlying": 735.75,
+    "entryScore": 4,
+    "entryReasons": [
+      "Tapped bearish OB 735.91–736.61",
+      "Below VWAP 736.09",
+      "Bearish reaction candle"
+    ],
+    "delta": -0.3011,
+    "exitTime": "2026-12-28T16:35:15.142Z",
+    "exitPrice": 0.75,
+    "exitReason": "Stop loss -31%",
+    "pnl": -29.000000000000004,
+    "pnlPct": -27.884615384615387
+  },
+  {
     "id": "2026-12-28-1",
     "underlying": "IWM",
     "side": "call",
