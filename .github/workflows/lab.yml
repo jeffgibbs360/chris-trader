@@ -7,7 +7,7 @@ on:
       test:
         description: Which test to run
         type: choice
-        options: [lab, letrun]
+        options: [lab, letrun, sain]
         default: lab
 
 permissions:

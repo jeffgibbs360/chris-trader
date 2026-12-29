@@ -15,7 +15,7 @@ const mean = (a) => (a.length ? sum(a) / a.length : 0);
 const sd = (a) => { const m = mean(a); return Math.sqrt(sum(a.map((x) => (x - m) ** 2)) / Math.max(1, a.length - 1)); };
 
 // ---------- data ----------
-async function fetchBars({ keyId, secret, symbols, timeframe, start, end, adjustment }) {
+export async function fetchBars({ keyId, secret, symbols, timeframe, start, end, adjustment }) {
   const out = Object.fromEntries(symbols.map((s) => [s, []]));
   let token = null;
   do {
