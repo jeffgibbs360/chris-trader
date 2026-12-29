@@ -6,7 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { alpaca } from './alpaca.js';
-import { run } from './chris.js';
+import { run, monitorPosition } from './chris.js';
 import { notifier } from './notify.js';
 
 const MIN = 60 * 1000;
@@ -14,6 +14,7 @@ export const LIMITS = {
   maxSessionMs: 330 * MIN,   // hand off after 5.5 hours
   maxWaitMs: 5 * 60 * MIN,   // woken earlier than this before the open → go back to sleep
   beatMs: 5 * MIN,
+  monitorMs: 30 * 1000, // v2: 30-second position price checks between beats
   barLagMs: 15 * 1000,       // let the 5-minute candle finish publishing
   maxFailures: 15,           // retried once a minute; 15 errors in a row → stop loudly
 };
@@ -23,7 +24,7 @@ const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Next check: just after the next 5-minute candle closes.
 export const nextBeat = (t, l = LIMITS) => Math.floor((t - l.barLagMs) / l.beatMs + 1) * l.beatMs + l.barLagMs;
 
-export async function session({ api, beat, save, handoff, notify = async () => {}, nowMs = Date.now, sleep = realSleep, limits = LIMITS, log = console.log }) {
+export async function session({ api, beat, save, handoff, notify = async () => {}, monitor = null, nowMs = Date.now, sleep = realSleep, limits = LIMITS, log = console.log }) {
   const started = nowMs();
   let failures = 0;
   let beats = 0;
@@ -64,7 +65,18 @@ export async function session({ api, beat, save, handoff, notify = async () => {
       await handoff();
       return { reason: 'handoff', beats };
     }
-    await sleep(Math.max(0, wakeAt - nowMs()));
+    // Wait for the next 5-minute beat, checking an open position's price
+    // every 30 seconds (stop / take-profit / end-of-day only). Monitor checks
+    // never commit to GitHub; save() above batches state to the beat cadence.
+    while (nowMs() < wakeAt) {
+      await sleep(Math.min(limits.monitorMs, Math.max(0, wakeAt - nowMs())));
+      if (monitor && nowMs() < wakeAt) {
+        try {
+          const m = await monitor(new Date(nowMs()));
+          if (m?.alerts?.length) await notify(m.alerts);
+        } catch (e) { log(`Position check failed, will retry: ${e.message}`); }
+      }
+    }
   }
 }
 
@@ -111,7 +123,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   const api = alpaca({ keyId, secret });
   const alertsTo = notifier({ repo: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
-  session({ api, beat: (now) => run({ api, now }), save: async () => saveJournal(), handoff: requestNextRun, notify: alertsTo.send })
+  session({ api, beat: (now) => run({ api, now }), monitor: (now) => monitorPosition({ api, now }), save: async () => saveJournal(), handoff: requestNextRun, notify: alertsTo.send })
     .then((r) => console.log(`Session over: ${r.reason}, ${r.beats} checks.`))
     .catch((e) => { console.error(e); process.exit(1); });
 }

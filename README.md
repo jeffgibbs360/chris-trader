@@ -23,13 +23,17 @@ On each completed 5-minute candle, for each ticker, Chris finds:
 | | Already stretched past the outer band | −2 |
 | **Opening gap** | Unfilled gap in the trade direction, used as a magnet target | +1 |
 
-**Entry:** price taps a live zone, plus VWAP and a reaction candle, with a score of **4 or more**. A bullish setup buys a **call** and a bearish setup buys a **put**.
+**Entry:** price taps a live zone, plus VWAP and a reaction candle, with a score of **5 or more** (v2). A bullish setup buys a **call** and a bearish setup buys a **put**.
 
-**Contract:** nearest expiry 1–7 days out, delta near 0.40, bid/ask spread under 15%, cost at most 40% of cash.
+**Contract (v2):** prefer 3–7 days to expiry with delta at least 0.30 (near 0.40), bid/ask spread under 15%, cost at most 40% of cash. If no 3–7 day contract fits, fall back to 1–2 days with the same delta floor and note it in the journal; if nothing fits, skip the trade.
 
 **Exit (first one that hits):** +50% take profit · −30% stop · price crosses back through VWAP · 3:45 ET (always flat overnight).
 
-**Guardrails:** 1 position at a time · max 3 trades/day · stops for the day after −$100 · no entries before 9:45 or after 3:15 ET.
+**Guardrails:** 1 position at a time · max 3 trades/day · stops for the day after −$100 · no entries before 10:30 or after 3:15 ET.
+
+**v2 rules:** a Bollinger bounce only counts if the candle touches the outer band *and closes back inside it*; all 3 candles of a fair value gap (and order blocks/breakers built from gaps) must be from the same trading day; each zone is used only on its first tap; calls require the 20-bar average to be higher than 6 bars ago (puts: lower). While a position is open its price is checked every 30 seconds for stop/take-profit/end-of-day (entries and VWAP exits stay on completed 5-minute candles), and a persisted guard plus a deterministic order ID prevent duplicate sell orders. New trades are tagged `v2`.
+
+**Shadow skip log:** setups that passed the old rules but were blocked by a v2 rule, a trade limit, or an open position are recorded in `docs/data/skips.json` with the reason and the contract Chris would have bought, then tracked with the same exits (enter at ask, exit at bid). No orders are ever placed for these. The dashboard shows taken vs skipped results.
 
 You can change any of these in `config.json`.
 
@@ -48,7 +52,9 @@ Want a preview before Monday? Open the dashboard with `?demo` on the end. It sho
 
 ## Files
 
-- `src/strategy.js`: Chris's brain (scoring + exits)
+- `src/strategy.js`: Chris's brain (scoring + exits; old v1 rules selectable via `oldRules` in config)
+- `src/skips.js`: shadow log of skipped setups
+- `src/backtest.js` + `src/pricing.js`: old-vs-new backtest (manual GitHub Action **Chris backtest**, or `npm run backtest`)
 - `src/ict.js`: order blocks, FVGs, breakers, gaps
 - `src/indicators.js`: VWAP, Bollinger Bands
 - `src/session.js`: keeps Chris running from open to close
@@ -57,6 +63,10 @@ Want a preview before Monday? Open the dashboard with `?demo` on the end. It sho
 - `src/alpaca.js`: paper API client
 - `docs/`: dashboard (GitHub Pages)
 - `test/run-tests.js`: offline tests with a fake market (`npm test`)
+
+## Backtest
+
+**Actions → Chris backtest (old vs new rules) → Run workflow** compares the old v1 rules against v2 over at least 6 months, reusing the live strategy code, with no future data and bid/ask costs included. It reports trades, win rate, average win/loss, total P&L and worst drawdown, plus the most recent 2 months separately, and uploads the full results as an artifact. If the Alpaca plan has no historical option prices, prices are Black-Scholes **estimates** and the report says so. The rules were not tuned to the results. The backtest never places orders.
 
 ## Notes
 

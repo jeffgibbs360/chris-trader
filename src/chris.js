@@ -5,7 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { alpaca } from './alpaca.js';
-import { analyze, exitCheck } from './strategy.js';
+import { analyze, exitCheck, cfgForRules } from './strategy.js';
+import { addSkip, skipKey, trackSkips } from './skips.js';
 import { et, hhmm, OPEN } from './time.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -34,13 +35,25 @@ function freshState(cfg) {
   };
 }
 
+const daysBetween = (a, b) => Math.round((new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 86400000);
+
+// v2: prefer contracts 3-7 days from expiry with |delta| >= 0.30 that fit the
+// budget (never raised past 40% of cash). If none fit, fall back to 1-2 days
+// with the same delta floor and flag it so the journal notes it. If nothing
+// fits, skip the trade. Old rules: nearest expiry 1-7 days, no delta floor.
 export async function selectContract(api, scan, side, budget, nowDate, cfg) {
   const price = scan.price;
+  const prefMin = cfg.preferredMinDaysToExpiry ?? cfg.minDaysToExpiry ?? 1;
+  const prefMax = cfg.preferredMaxDaysToExpiry ?? cfg.maxDaysToExpiry ?? 7;
+  const fbMin = cfg.fallbackMinDaysToExpiry;
+  const fbMax = cfg.fallbackMaxDaysToExpiry;
+  const rangeMin = fbMin != null ? Math.min(prefMin, fbMin) : prefMin;
+  const rangeMax = Math.max(prefMax, fbMax ?? 0);
   const contracts = await api.optionContracts({
     underlying: scan.symbol,
     type: side,
-    expGte: addDays(nowDate, cfg.minDaysToExpiry),
-    expLte: addDays(nowDate, cfg.maxDaysToExpiry),
+    expGte: addDays(nowDate, rangeMin),
+    expLte: addDays(nowDate, rangeMax),
     strikeGte: (price * 0.96).toFixed(2),
     strikeLte: (price * 1.04).toFixed(2),
   });
@@ -53,28 +66,42 @@ export async function selectContract(api, scan, side, budget, nowDate, cfg) {
 
   const candidates = [];
   let tooPricey = 0;
+  let deltaTooLow = 0;
   for (const c of contracts) {
     const q = snaps[c.symbol]?.latestQuote;
     if (!q || !(q.ap > 0) || !(q.bp > 0)) continue;
     const spread = (q.ap - q.bp) / q.ap;
     if (spread > cfg.maxSpreadPct) continue;
-    if (q.ap * 100 > budget) { tooPricey++; continue; }
     const strike = Number(c.strike_price);
     const delta = snaps[c.symbol]?.greeks?.delta;
+    // v2 delta floor: unknown delta can't prove it clears the floor.
+    if (cfg.minDelta > 0 && (delta == null || Math.abs(delta) < cfg.minDelta)) { deltaTooLow++; continue; }
+    if (q.ap * 100 > budget) { tooPricey++; continue; }
     const otm = side === 'call' ? (strike - price) / price : (price - strike) / price;
-    candidates.push({ symbol: c.symbol, strike, expiration: c.expiration_date, ask: q.ap, bid: q.bp, delta, otm });
+    candidates.push({ symbol: c.symbol, strike, expiration: c.expiration_date,
+      dte: daysBetween(nowDate, c.expiration_date), ask: q.ap, bid: q.bp, delta, otm });
   }
   if (!candidates.length) {
-    return { pick: null, why: tooPricey ? `every liquid contract costs more than the ${money(budget)} budget` : 'no liquid contracts (spreads too wide)' };
+    const why = tooPricey ? `every liquid contract costs more than the ${money(budget)} budget`
+      : deltaTooLow ? `no contract with delta at least ${(cfg.minDelta ?? 0).toFixed(2)} fits`
+      : 'no liquid contracts (spreads too wide)';
+    return { pick: null, why };
   }
 
-  const nearest = candidates.map((c) => c.expiration).sort()[0];
-  const sameExp = candidates.filter((c) => c.expiration === nearest);
   const fit = (c) => (c.delta != null
     ? Math.abs(Math.abs(c.delta) - cfg.targetDelta)
     : Math.abs(c.otm - 0.005)); // no greeks → slightly out of the money
-  sameExp.sort((a, b) => fit(a) - fit(b));
-  return { pick: sameExp[0], why: null };
+  const pickFrom = (list) => {
+    const nearest = list.map((c) => c.expiration).sort()[0];
+    return list.filter((c) => c.expiration === nearest).sort((a, b) => fit(a) - fit(b))[0];
+  };
+  const preferred = candidates.filter((c) => c.dte >= prefMin && c.dte <= prefMax);
+  if (preferred.length) return { pick: pickFrom(preferred), why: null, fallback: false };
+  if (fbMin != null) {
+    const fb = candidates.filter((c) => c.dte >= fbMin && c.dte <= fbMax);
+    if (fb.length) return { pick: pickFrom(fb), why: null, fallback: true };
+  }
+  return { pick: null, why: `no ${prefMin}-${prefMax} day contract fits the budget and delta floor` };
 }
 
 async function waitForFill(api, orderId, sleep, tries = 15) {
@@ -95,11 +122,116 @@ const midOf = (snap) => {
   return snap?.latestTrade?.p ?? null;
 };
 
+
+// ---- selling: never two sell orders for one position ----
+// The guard is persisted to state.json BEFORE the order is sent, and the
+// order carries a deterministic client_order_id, so a crash, a retry, or the
+// 30-second monitor racing the 5-minute heartbeat can never double-sell.
+export const sellClientOrderId = (position) => `chris-sell-${position.id}`;
+
+function persist(dataDir, state, trades, skips) {
+  fs.mkdirSync(dataDir, { recursive: true });
+  fs.writeFileSync(path.join(dataDir, 'state.json'), JSON.stringify(state, null, 2));
+  if (trades) fs.writeFileSync(path.join(dataDir, 'trades.json'), JSON.stringify(trades, null, 2));
+  if (skips) fs.writeFileSync(path.join(dataDir, 'skips.json'), JSON.stringify(skips, null, 2));
+}
+
+// Close the open position once. If a sell is already pending, only reconcile
+// that order — never place another. Returns {closed, alerts} and mutates
+// state/trades. `journal` is a callback.
+export async function closePosition({ api, state, trades, dataDir, reason, now, sleep, journal }) {
+  const alerts = [];
+  const p = state.position;
+  if (!p) return { closed: false, alerts };
+  let orderId = p.sellPending?.orderId ?? null;
+  if (!p.sellPending) {
+    p.sellPending = { reason, at: now.toISOString(), clientOrderId: sellClientOrderId(p), orderId: null };
+    persist(dataDir, state, trades, null); // guard on disk before any order
+    try {
+      const order = await api.placeOrder({
+        symbol: p.contract, qty: String(p.qty), side: 'sell', type: 'market',
+        time_in_force: 'day', client_order_id: p.sellPending.clientOrderId,
+      });
+      orderId = order.id;
+      p.sellPending.orderId = orderId;
+      persist(dataDir, state, trades, null);
+    } catch (e) {
+      // e.g. duplicate client_order_id: an earlier attempt already sent it.
+      journal(`Sell order for ${p.contract} may already be in (${e.message}). Not sending another; will reconcile.`);
+      return { closed: false, alerts };
+    }
+  }
+  if (!orderId) return { closed: false, alerts }; // sent but id unknown: reconcile later, never resend
+  const fill = await waitForFill(api, orderId, sleep);
+  if (!fill) {
+    journal(`Tried to close ${p.contract} (${p.sellPending.reason}) but the sell didn't fill. Will reconcile, not resend.`);
+    return { closed: false, alerts };
+  }
+  const exitReason = p.sellPending.reason;
+  const pnl = (fill.price - p.entryPrice) * 100 * fill.qty;
+  state.cash += fill.price * 100 * fill.qty;
+  if (state.day) state.day.pnl += pnl;
+  const { sellPending, ...clean } = p;
+  trades.unshift({
+    ...clean, exitTime: now.toISOString(), exitPrice: fill.price, exitReason,
+    pnl, pnlPct: ((fill.price - p.entryPrice) / p.entryPrice) * 100,
+  });
+  journal(`Closed ${p.underlying} ${p.side.toUpperCase()} ${p.strike} at ${money(fill.price)} — ${exitReason}. P&L ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}.`);
+  alerts.push(`${pnl >= 0 ? '🟢' : '🔴'} **CLOSED ${p.underlying} $${p.strike} ${p.side.toUpperCase()}** ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}: in at ${money(p.entryPrice)}, out at ${money(fill.price)} (${fill.qty}×). ${exitReason}. Today ${state.day && state.day.pnl >= 0 ? '+' : '−'}${money(Math.abs(state.day?.pnl ?? 0))}, account ${money(state.cash)}.`);
+  state.position = null;
+  persist(dataDir, state, trades, null);
+  return { closed: true, alerts };
+}
+
+// 30-second position check (v2): stop loss, take profit and end-of-day exit
+// only. Entries and VWAP exits stay on completed 5-minute candles in run().
+// Writes state files locally on a state change; GitHub commits stay batched
+// to the 5-minute heartbeat in session.js — never one commit per check.
+export async function monitorPosition({ api, now = new Date(), dataDir = path.join(ROOT, 'docs', 'data'),
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)), cfg = readJson(path.join(ROOT, 'config.json')) }) {
+  const state = readJson(path.join(dataDir, 'state.json'), null);
+  if (!state?.position) return { checked: false, alerts: [] };
+  const trades = readJson(path.join(dataDir, 'trades.json'), []);
+  const skips = readJson(path.join(dataDir, 'skips.json'), []);
+  const journal = (msg) => {
+    state.journal.unshift({ t: now.toISOString(), msg });
+    state.journal = state.journal.slice(0, 150);
+    console.log(msg);
+  };
+  const clock = await api.clock();
+  if (!clock.is_open) return { checked: false, alerts: [] };
+  const { minutes } = et(now);
+  const minsToClose = clock.next_close ? (new Date(clock.next_close) - now) / 60000 : Infinity;
+  const p = state.position;
+  const symbols = [p.contract, ...skips.filter((x) => x.status === 'open' && x.contract).map((x) => x.contract.symbol)];
+  const snaps = await api.optionSnapshots([...new Set(symbols)]);
+  const mid = midOf(snaps[p.contract]);
+  if (mid != null) p.lastMid = mid;
+  // Shadow skips get the same price-only exits, exiting at the bid.
+  const quotes = Object.fromEntries(Object.entries(snaps).map(([sym, sn]) =>
+    [sym, { bid: sn?.latestQuote?.bp, ask: sn?.latestQuote?.ap, mid: midOf(sn) }]));
+  const closedSkips = trackSkips(skips, quotes, null, now, minutes,
+    { ...cfg, flattenAtMinutes: toMin(cfg.flattenAt) });
+  const reason = minsToClose <= 15
+    ? 'Market closing soon — flat before close'
+    : exitCheck(p, p.lastMid ?? p.entryPrice, null, minutes, { ...cfg, flattenAtMinutes: toMin(cfg.flattenAt) });
+  let alerts = [];
+  let closed = false;
+  if (reason || p.sellPending) {
+    ({ closed, alerts } = await closePosition({
+      api, state, trades, dataDir, reason: reason || p.sellPending.reason, now, sleep, journal }));
+  }
+  if (closed || closedSkips.length || reason) persist(dataDir, state, trades, skips);
+  return { checked: true, closed, alerts };
+}
+
 export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'docs', 'data'), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), cfg = readJson(path.join(ROOT, 'config.json')) }) {
   const stateFile = path.join(dataDir, 'state.json');
   const tradesFile = path.join(dataDir, 'trades.json');
+  const skipsFile = path.join(dataDir, 'skips.json');
   const state = readJson(stateFile, freshState(cfg));
   const trades = readJson(tradesFile, []);
+  const skips = readJson(skipsFile, []);
   const journal = (msg) => {
     state.journal.unshift({ t: now.toISOString(), msg });
     state.journal = state.journal.slice(0, 150);
@@ -133,45 +265,37 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
   // 1. Read the market (completed 5-minute bars only).
   const start = new Date(now.getTime() - 6 * 24 * 3600 * 1000).toISOString();
   const allBars = await api.bars(cfg.watchlist, start);
-  const scans = cfg.watchlist.map((s) => {
-    const done = (allBars[s] || []).filter((b) => new Date(b.t).getTime() + 5 * 60 * 1000 <= now.getTime());
-    return analyze(s, done, cfg);
-  });
+  const doneBars = Object.fromEntries(cfg.watchlist.map((s) => [s,
+    (allBars[s] || []).filter((b) => new Date(b.t).getTime() + 5 * 60 * 1000 <= now.getTime())]));
+  const scans = cfg.watchlist.map((s) => analyze(s, doneBars[s], cfg));
   state.scans = scans;
+  // Same candles under the OLD rules, for the shadow skip log.
+  const oldCfg = cfgForRules(cfg, 'old');
+  const oldScans = cfg.skipLogging ? cfg.watchlist.map((s) => analyze(s, doneBars[s], oldCfg)) : [];
 
-  // 2. Manage the open position.
+  // 2. Manage the open position (VWAP exit lives here, on 5-minute candles;
+  // stop/TP/EOD also get 30-second checks via monitorPosition).
+  const hadPositionAtStart = !!state.position;
   if (state.position) {
     const p = state.position;
     const snap = (await api.optionSnapshots([p.contract]))[p.contract];
     const mid = midOf(snap);
     if (mid != null) p.lastMid = mid;
-    const scan = scans.find((s) => s.symbol === p.underlying);
+    const scan = scans.find((x) => x.symbol === p.underlying);
     const reason = nearClose
       ? 'Market closing soon — flat before close'
       : exitCheck(p, p.lastMid ?? p.entryPrice, scan, minutes, { ...cfg, flattenAtMinutes: toMin(cfg.flattenAt) });
-    if (reason) {
-      const order = await api.placeOrder({ symbol: p.contract, qty: String(p.qty), side: 'sell', type: 'market', time_in_force: 'day' });
-      const fill = await waitForFill(api, order.id, sleep);
-      if (fill) {
-        const pnl = (fill.price - p.entryPrice) * 100 * fill.qty;
-        state.cash += fill.price * 100 * fill.qty;
-        state.day.pnl += pnl;
-        trades.unshift({
-          ...p, exitTime: now.toISOString(), exitPrice: fill.price, exitReason: reason,
-          pnl, pnlPct: ((fill.price - p.entryPrice) / p.entryPrice) * 100,
-        });
-        journal(`Closed ${p.underlying} ${p.side.toUpperCase()} ${p.strike} at ${money(fill.price)} — ${reason}. P&L ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}.`);
-        alerts.push(`${pnl >= 0 ? '🟢' : '🔴'} **CLOSED ${p.underlying} $${p.strike} ${p.side.toUpperCase()}** ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}: in at ${money(p.entryPrice)}, out at ${money(fill.price)} (${fill.qty}×). ${reason}. Today ${state.day.pnl >= 0 ? '+' : '−'}${money(Math.abs(state.day.pnl))}, account ${money(state.cash)}.`);
-        state.position = null;
-      } else {
-        journal(`Tried to close ${p.contract} (${reason}) but the sell didn't fill. Will retry next run.`);
-      }
+    if (reason || p.sellPending) {
+      const r = await closePosition({ api, state, trades, dataDir,
+        reason: reason || p.sellPending.reason, now, sleep, journal });
+      alerts.push(...r.alerts);
     }
   }
 
   // 3. Look for a new trade.
   const windowOpen = minutes >= toMin(cfg.noEntriesBefore) && minutes <= toMin(cfg.noEntriesAfter) && !lateDay;
   const signals = scans.filter((s) => s.decision !== 'none').sort((a, b) => b.score - a.score);
+  let taken = null; // {symbol, side} actually bought this run
   if (!state.position) {
     if (!signals.length) {
       // quiet run, nothing to say
@@ -184,7 +308,7 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
     } else {
       const budget = Math.min(state.cash, (state.cash + 0) * cfg.maxRiskPerTradePct);
       for (const sig of signals) {
-        const { pick, why } = await selectContract(api, sig, sig.decision, budget, today, cfg);
+        const { pick, why, fallback } = await selectContract(api, sig, sig.decision, budget, today, cfg);
         if (!pick) { journal(`${sig.symbol} ${sig.decision} setup (score ${sig.score}) — skipped: ${why}.`); continue; }
         const qty = Math.max(1, Math.floor(budget / (pick.ask * 100)));
         const order = await api.placeOrder({
@@ -202,10 +326,67 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
           entryTime: now.toISOString(), entryPrice: fill.price, lastMid: fill.price,
           entryUnderlying: sig.price, entryScore: sig.score, entryReasons: sig.reasons,
           delta: pick.delta ?? null,
+          version: cfg.rulesVersion || 'v2',
+          contractFallback: !!fallback,
         };
-        journal(`Bought ${fill.qty}× ${sig.symbol} ${pick.strike} ${sig.decision.toUpperCase()} exp ${pick.expiration} at ${money(fill.price)} (${money(fill.price * 100 * fill.qty)}). Why: ${sig.reasons.join('; ')}.`);
+        taken = { symbol: sig.symbol, side: sig.decision };
+        journal(`Bought ${fill.qty}× ${sig.symbol} ${pick.strike} ${sig.decision.toUpperCase()} exp ${pick.expiration} at ${money(fill.price)} (${money(fill.price * 100 * fill.qty)}).${fallback ? ` Note: no ${cfg.preferredMinDaysToExpiry}-${cfg.preferredMaxDaysToExpiry} day contract fit, so this is a ${cfg.fallbackMinDaysToExpiry}-${cfg.fallbackMaxDaysToExpiry} day fallback.` : ''} Why: ${sig.reasons.join('; ')}.`);
         alerts.push(`🔵 **OPENED ${sig.symbol} $${pick.strike} ${sig.decision.toUpperCase()}** ${fill.qty}× at ${money(fill.price)} (${money(fill.price * 100 * fill.qty)}), expires ${pick.expiration}. Score ${sig.score}. Trade ${state.day.trades} of ${cfg.maxTradesPerDay} today. Why: ${sig.reasons.join('; ')}.`);
         break;
+      }
+    }
+  }
+
+
+  // 3b. Shadow log: setups that passed the OLD rules but were not taken.
+  if (cfg.skipLogging) {
+    // Track open shadow positions with the same exits (enter ask, exit bid).
+    const openSkips = skips.filter((x) => x.status === 'open' && x.contract);
+    if (openSkips.length) {
+      const snaps = await api.optionSnapshots([...new Set(openSkips.map((x) => x.contract.symbol))]);
+      const quotes = Object.fromEntries(Object.entries(snaps).map(([sym, sn]) =>
+        [sym, { bid: sn?.latestQuote?.bp, ask: sn?.latestQuote?.ap, mid: midOf(sn) }]));
+      trackSkips(skips, quotes, Object.fromEntries(scans.map((x) => [x.symbol, x])),
+        now, minutes, { ...cfg, flattenAtMinutes: toMin(cfg.flattenAt) });
+    }
+    const budget = Math.min(state.cash, state.cash * cfg.maxRiskPerTradePct);
+    for (const old of oldScans.filter((x) => x.decision !== 'none')) {
+      if (taken && taken.symbol === old.symbol && taken.side === old.decision) continue;
+      const key = skipKey(today, old, old.decision);
+      if (skips.some((x) => x.key === key)) continue; // never log the same setup twice
+      const cur = scans.find((x) => x.symbol === old.symbol);
+      const sideKey = old.decision === 'call' ? 'bull' : 'bear';
+      let reason = null;
+      if (hadPositionAtStart || state.position) reason = 'existing position open';
+      else if (state.day.trades >= cfg.maxTradesPerDay) reason = `daily trade limit (${cfg.maxTradesPerDay})`;
+      else if (state.day.pnl <= -cfg.dailyLossLimit) reason = `daily loss limit ($${cfg.dailyLossLimit})`;
+      else if (minutes < toMin(cfg.noEntriesBefore) && minutes >= toMin(oldCfg.noEntriesBefore))
+        reason = `v2: no entries before ${cfg.noEntriesBefore} ET`;
+      else if (!windowOpen) reason = 'outside entry window';
+      else if (cur.decision !== old.decision) {
+        const c = cur[sideKey];
+        if (!c.hasZone) reason = 'v2: no live first-tap same-day zone';
+        else if (!c.trendOk) reason = 'v2: trend check failed';
+        else if (c.score < cfg.minScore) reason = `v2: score ${c.score} below minScore ${cfg.minScore}`;
+        else reason = 'v2: setup no longer qualifies';
+      }
+      if (!reason) continue; // qualifies under v2 too and nothing blocked it
+      // The contract he would have bought under the old rules. Shadow only.
+      const { pick, why } = await selectContract(api, old, old.decision, budget, today, oldCfg);
+      const entry = {
+        key, id: `skip-${today}-${old.symbol}-${old.decision}`,
+        t: now.toISOString(), symbol: old.symbol, side: old.decision,
+        reason, score: old.score, reasons: old.reasons,
+        underlyingPrice: old.price,
+        contract: pick ? { symbol: pick.symbol, strike: pick.strike, expiration: pick.expiration,
+          ask: pick.ask, bid: pick.bid, delta: pick.delta ?? null } : null,
+        contractNote: pick ? null : why,
+        qty: pick ? Math.max(1, Math.floor(budget / (pick.ask * 100))) : 0,
+        status: pick ? 'open' : 'no-contract',
+        lastBid: pick?.bid ?? null,
+      };
+      if (addSkip(skips, entry)) {
+        journal(`Shadow skip: ${old.symbol} ${old.decision} passed old rules (score ${old.score}) — blocked: ${reason}. Tracking on paper only, no order.`);
       }
     }
   }
@@ -226,7 +407,8 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
   fs.mkdirSync(dataDir, { recursive: true });
   fs.writeFileSync(stateFile, JSON.stringify(state, null, 2));
   fs.writeFileSync(tradesFile, JSON.stringify(trades, null, 2));
-  return { state, trades, alerts };
+  fs.writeFileSync(skipsFile, JSON.stringify(skips, null, 2));
+  return { state, trades, skips, alerts };
 }
 
 // CLI entry (GitHub Actions)
