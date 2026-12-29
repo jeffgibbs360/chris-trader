@@ -104,6 +104,10 @@
     {
       "t": "2026-12-29T16:20:15.253Z",
       "equity": 1000
+    },
+    {
+      "t": "2026-12-29T16:25:15.250Z",
+      "equity": 1000
     }
   ],
   "journal": [
@@ -207,13 +211,13 @@
   "scans": [
     {
       "symbol": "SPY",
-      "time": "2026-12-29T16:15:00Z",
-      "price": 736.5,
-      "vwap": 737.4213704289615,
+      "time": "2026-12-29T16:20:00Z",
+      "price": 736.53,
+      "vwap": 737.4019319313417,
       "bb": {
-        "mid": 737.2194999999999,
-        "upper": 738.5488754172542,
-        "lower": 735.8901245827457
+        "mid": 737.1264999999999,
+        "upper": 738.3729794422692,
+        "lower": 735.8800205577305
       },
       "gap": {
         "dir": "down",
@@ -224,8 +228,8 @@
       },
       "liveZones": 12,
       "trend": {
-        "maNow": 737.2194999999999,
-        "maThen": 737.7675000000002,
+        "maNow": 737.1264999999999,
+        "maThen": 737.672,
         "rising": false,
         "falling": true
       },
@@ -243,7 +247,7 @@
       "bear": {
         "score": 1,
         "reasons": [
-          "Below VWAP 737.42",
+          "Below VWAP 737.40",
           "Falling 20-bar average"
         ],
         "hasZone": false,
@@ -260,13 +264,13 @@
     },
     {
       "symbol": "QQQ",
-      "time": "2026-12-29T16:15:00Z",
-      "price": 677.305,
-      "vwap": 678.0443345819655,
+      "time": "2026-12-29T16:20:00Z",
+      "price": 677.34,
+      "vwap": 678.0339392533222,
       "bb": {
-        "mid": 678.05025,
-        "upper": 679.0226258275482,
-        "lower": 677.0778741724519
+        "mid": 678.00025,
+        "upper": 679.0100097486531,
+        "lower": 676.990490251347
       },
       "gap": {
         "dir": "down",
@@ -277,8 +281,8 @@
       },
       "liveZones": 18,
       "trend": {
-        "maNow": 678.05025,
-        "maThen": 678.201,
+        "maNow": 678.00025,
+        "maThen": 678.1965,
         "rising": false,
         "falling": true
       },
@@ -294,43 +298,32 @@
         "zoneKeys": []
       },
       "bear": {
-        "score": 6,
+        "score": 1,
         "reasons": [
-          "Tapped bearish FVG 677.60–677.67",
-          "Tapped bearish OB 677.56–678.04",
-          "Tapped bearish Breaker 677.31–678.08",
-          "Below VWAP 678.04",
+          "Below VWAP 678.03",
           "Falling 20-bar average"
         ],
-        "hasZone": true,
+        "hasZone": false,
         "vwapOk": true,
         "reaction": false,
         "trendOk": true,
-        "zoneKeys": [
-          "FVG:bear:677.60-677.67@2026-12-29T16:10:00Z",
-          "OB:bear:677.56-678.04@2026-12-29T16:10:00Z",
-          "Breaker:bear:677.31-678.08@2026-12-29T16:10:00Z"
-        ]
+        "zoneKeys": []
       },
       "decision": "none",
-      "score": 6,
+      "score": 1,
       "reasons": [
-        "Tapped bearish FVG 677.60–677.67",
-        "Tapped bearish OB 677.56–678.04",
-        "Tapped bearish Breaker 677.31–678.08",
-        "Below VWAP 678.04",
-        "Falling 20-bar average"
+        "Bullish reaction candle"
       ]
     },
     {
       "symbol": "IWM",
-      "time": "2026-12-29T16:15:00Z",
-      "price": 266.495,
-      "vwap": 266.9640574460778,
+      "time": "2026-12-29T16:20:00Z",
+      "price": 266.49,
+      "vwap": 266.9578054163764,
       "bb": {
-        "mid": 266.879,
-        "upper": 267.5152672394521,
-        "lower": 266.24273276054794
+        "mid": 266.83925,
+        "upper": 267.4683865114186,
+        "lower": 266.2101134885814
       },
       "gap": {
         "dir": "down",
@@ -341,8 +334,8 @@
       },
       "liveZones": 13,
       "trend": {
-        "maNow": 266.879,
-        "maThen": 266.9895,
+        "maNow": 266.83925,
+        "maThen": 266.99075,
         "rising": false,
         "falling": true
       },
@@ -378,8 +371,8 @@
     }
   ],
   "lastRun": {
-    "t": "2026-12-29T16:20:15.253Z",
-    "et": "2026-12-29 11:20 ET",
+    "t": "2026-12-29T16:25:15.250Z",
+    "et": "2026-12-29 11:25 ET",
     "equity": 1000
   },
   "startedAt": "2026-12-29T14:30:15.233Z",
