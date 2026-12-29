@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "id": "2026-12-29-1",
+    "underlying": "SPY",
+    "side": "put",
+    "contract": "SPY270104P00734000",
+    "strike": 734,
+    "expiration": "2027-01-04",
+    "qty": 1,
+    "entryTime": "2026-12-29T17:25:15.224Z",
+    "entryPrice": 2.47,
+    "lastMid": 2.375,
+    "entryUnderlying": 736.17,
+    "entryScore": 5,
+    "entryReasons": [
+      "Tapped bearish FVG 736.21–736.50",
+      "Tapped bearish Breaker 736.28–736.63",
+      "Below VWAP 737.15",
+      "Bearish reaction candle",
+      "Falling 20-bar average"
+    ],
+    "delta": -0.3829,
+    "version": "v2",
+    "contractFallback": false,
+    "exitTime": "2026-12-29T20:45:15.182Z",
+    "exitPrice": 2.4,
+    "exitReason": "Market closing soon — flat before close",
+    "pnl": -7.000000000000028,
+    "pnlPct": -2.834008097166003
+  }
+]
