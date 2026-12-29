@@ -62,7 +62,7 @@ export function toDays(bars) {
 const book = () => ({ ret: {}, trades: [] });
 
 // Zarattini, Aziz & Barbon (2024): trade moves outside the "noise area".
-export function noiseMomentum(days, { cost, side = 'both', volTarget = null, maxLev = 1, len = 14 }) {
+export function noiseMomentum(days, { cost, side = 'both', volTarget = null, maxLev = 1, len = 14, step = 6, first = 6, useVwap = true, longPx = null, shortPx = null }) {
   const out = book();
   for (let i = 0; i < days.length; i++) {
     const d = days[i]; out.ret[d.date] = 0;
@@ -71,20 +71,24 @@ export function noiseMomentum(days, { cost, side = 'both', volTarget = null, max
     const dayRets = past.map((p, k) => p.close / days[i - len + k - 1].close - 1);
     const lev = volTarget ? Math.min(maxLev, volTarget / sd(dayRets)) : 1;
     let pos = 0; let entry = 0; let r = 0;
-    const close = (px) => { const g = pos * (px / entry - 1) - 2 * cost; r += g * lev; out.trades.push({ date: d.date, r: g }); pos = 0; };
-    for (let k = 6; k <= 72; k += 6) { // decide at 10:00, 10:30 ... 15:30 on finished candles
-      const c = d.bars[k - 1].c; const vw = d.vwap[k - 1];
+    // Optionally trade other funds on the same signal (e.g. TQQQ when long, SQQQ when short).
+    const L = longPx ? longPx.get(d.date) : d; const Sh = shortPx ? shortPx.get(d.date) : d;
+    if (!L || !Sh) continue;
+    const inv = shortPx ? 1 : -1; // an inverse fund is bought, not shorted
+    const at = (k, end) => { const x = pos === -1 ? Sh : L; return end ? x.bars[77].c : x.bars[k].o; };
+    const close = (px) => { const g = (pos === -1 ? inv : 1) * (px / entry - 1) - 2 * cost; r += g * lev; out.trades.push({ date: d.date, r: g }); pos = 0; };
+    for (let k = first; k <= 72; k += step) { // decide at 10:00, 10:30 ... 15:30 on finished candles
+      const c = d.bars[k - 1].c; const vw = useVwap ? d.vwap[k - 1] : c;
       const sig = mean(past.map((p) => Math.abs(p.bars[k - 1].c / p.open - 1)));
       const ub = Math.max(d.open, prev) * (1 + sig); const lb = Math.min(d.open, prev) * (1 - sig);
-      const fill = d.bars[k].o;
-      if (pos === 1 && c < Math.max(ub, vw)) close(fill);
-      else if (pos === -1 && c > Math.min(lb, vw)) close(fill);
+      if (pos === 1 && c < Math.max(ub, vw)) close(at(k));
+      else if (pos === -1 && c > Math.min(lb, vw)) close(at(k));
       if (!pos) {
-        if (c > ub && c > vw && side !== 'short') { pos = 1; entry = fill; }
-        else if (c < lb && c < vw && side !== 'long') { pos = -1; entry = fill; }
+        if (c > ub && c >= vw && side !== 'short') { pos = 1; entry = at(k); }
+        else if (c < lb && c <= vw && side !== 'long') { pos = -1; entry = at(k); }
       }
     }
-    if (pos) close(d.bars[77].c);
+    if (pos) close(at(77, true));
     out.ret[d.date] = r;
   }
   return out;
@@ -256,6 +260,46 @@ export function report({ px, dates, intr }) {
   return out.join('\n');
 }
 
+// Round 2: try to break the one survivor, then test practical versions of it.
+export function stress({ px, dates, intr }) {
+  const from = dates[253]; const D = dates.filter((d) => d >= from);
+  const A = D.filter((d) => d < CHECK_FROM); const B = D.filter((d) => d >= CHECK_FROM);
+  const dret = (s) => Object.fromEntries(dates.slice(1).map((d, i) => [d, px[s].c[i + 1] / px[s].c[i] - 1]));
+  const spy = dret('SPY'); const bil = dret('BIL');
+  const out = ['ROUND 2: intraday momentum stress test   (columns as above)'];
+  const row = (n, r) => {
+    const [f, a, b] = [D, A, B].map((x) => score(r.ret, x, spy, bil)); const t = (r.trades || []).filter((x) => x.date >= from);
+    const c = (z) => `${pc(z.cagr).padStart(6)} /${pc(z.dd, 0).padStart(4)} /${z.sharpe.toFixed(2).padStart(5)}`;
+    const w = t.filter((x) => x.r > 0); const l = t.filter((x) => x.r <= 0);
+    out.push(`${n.padEnd(38)} ${c(f)} | ${c(a)} | ${c(b)} | b ${f.beta.toFixed(2)} ${pc(f.alpha)} (${f.t.toFixed(1)}), check ${pc(b.alpha)} (${b.t.toFixed(1)})${t.length ? ` | ${t.length}, win ${pc(w.length / t.length, 0)}, avg +${pc(mean(w.map((x) => x.r)), 2)} / ${pc(mean(l.map((x) => x.r)), 2)}` : ''}`);
+  };
+  const base = { cost: 0.0001 };
+  out.push('-- settings, QQQ 1x (published setting: 14 days, every 30 min)');
+  for (const len of [7, 14, 30, 60, 90]) row(`lookback ${len} days`, noiseMomentum(intr.QQQ, { ...base, len }));
+  for (const [step, first] of [[3, 6], [6, 6], [12, 6]]) row(`check every ${step * 5} min`, noiseMomentum(intr.QQQ, { ...base, step, first }));
+  row('no VWAP stop', noiseMomentum(intr.QQQ, { ...base, useVwap: false }));
+  row('short side only', noiseMomentum(intr.QQQ, { ...base, side: 'short' }));
+  for (const c of [0, 0.5, 1, 1.5, 2, 3]) row(`cost ${c} bp per side`, noiseMomentum(intr.QQQ, { cost: c / 1e4 }));
+  out.push('-- same rule, other funds, 1x');
+  for (const s of ['SPY', 'IWM', 'DIA', 'SMH', 'XLK']) row(s, noiseMomentum(intr[s], base));
+  out.push('-- small-account version: buy TQQQ when up, SQQQ when down (no margin, no shorting)');
+  const map = (s) => new Map(intr[s].map((d) => [d.date, d]));
+  const T = map('TQQQ'); const Q = map('SQQQ'); const versions = {};
+  for (const c of [1, 2, 3, 5]) { versions[c] = noiseMomentum(intr.QQQ, { cost: c / 1e4, longPx: T, shortPx: Q }); row(`TQQQ/SQQQ, ${c} bp per side`, versions[c]); }
+  row('TQQQ only (up days), 2 bp', noiseMomentum(intr.QQQ, { cost: 2e-4, longPx: T, side: 'long' }));
+  out.push('-- blends, rebalanced daily (momentum part uses TQQQ/SQQQ at 2 bp)');
+  const mix = (parts) => ({ ret: Object.fromEntries(dates.slice(1).map((d) => [d, sum(parts.map(([w, r]) => w * (r[d] ?? 0)))])) });
+  const vt = daily(px, dates, volManaged(px, 'QQQ', 0.2, 2), { cost: 0.0003 }).ret;
+  const m = versions[2].ret;
+  const blends = [['50% hold SPY + 50% momentum', mix([[0.5, spy], [0.5, m]])], ['70% hold SPY + 30% momentum', mix([[0.7, spy], [0.3, m]])], ['50% QQQ trend+vol + 50% momentum', mix([[0.5, vt], [0.5, m]])]];
+  for (const [n, r] of blends) row(n, r);
+  row('hold SPY', { ret: spy });
+  const years = [...new Set(D.map((d) => d.slice(0, 4)))];
+  out.push('', `YEAR BY YEAR${' '.repeat(27)}${years.map((y) => y.padStart(6)).join('')}`);
+  for (const [n, r] of [['TQQQ/SQQQ, 2 bp', versions[2]], ...blends, ['hold SPY', { ret: spy }]]) out.push(`${n.padEnd(38)} ${years.map((y) => { let e = 1; for (const d of D) if (d.startsWith(y)) e *= 1 + (r.ret[d] ?? 0); return `${(100 * (e - 1)).toFixed(0)}%`.padStart(6); }).join('')}`);
+  return out.join('\n');
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const { ALPACA_KEY_ID: keyId, ALPACA_SECRET_KEY: secret } = process.env;
@@ -269,11 +313,11 @@ if (isMain) {
     console.log(`daily: ${dates.length} days ${dates[0]} to ${dates.at(-1)}; SPY days ${by.SPY.size}`);
     const px = Object.fromEntries(list.map((s) => [s, { o: dates.map((d) => by[s].get(d).o), c: dates.map((d) => by[s].get(d).c) }]));
     const intr = {};
-    for (const s of ['SPY', 'QQQ']) {
+    for (const s of ['SPY', 'QQQ', 'IWM', 'DIA', 'SMH', 'XLK', 'TQQQ', 'SQQQ']) {
       intr[s] = toDays((await fetchBars({ keyId, secret, symbols: [s], timeframe: '5Min', start, end, adjustment: 'split' }))[s]);
       console.log(`${s} 5-min: ${intr[s].length} sessions, ${intr[s].filter((d) => d.full).length} full`);
     }
-    const text = report({ px, dates, intr });
+    const text = `${report({ px, dates, intr })}\n\n${stress({ px, dates, intr })}\nEND OF LAB`;
     console.log('\n' + text);
     fs.mkdirSync('backtest-results', { recursive: true });
     fs.writeFileSync('backtest-results/lab.txt', text + '\n');
