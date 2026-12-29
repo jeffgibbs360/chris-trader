@@ -1,5 +1,34 @@
 [
   {
+    "key": "2026-12-29|QQQ|put|OB:bear:677.56-678.04@2026-12-29T16:10:00Z,Breaker:bear:677.31-678.08@2026-12-29T16:10:00Z",
+    "id": "skip-2026-12-29-QQQ-put",
+    "t": "2026-12-29T16:50:15.217Z",
+    "symbol": "QQQ",
+    "side": "put",
+    "reason": "v2: no live first-tap same-day zone",
+    "score": 7,
+    "reasons": [
+      "Tapped bearish OB 677.56–678.04",
+      "Tapped bearish Breaker 677.31–678.08",
+      "Below VWAP 677.95",
+      "Bearish reaction candle",
+      "Lost Bollinger mid 677.85"
+    ],
+    "underlyingPrice": 677.72,
+    "contract": {
+      "symbol": "QQQ261230P00676000",
+      "strike": 676,
+      "expiration": "2026-12-30",
+      "ask": 1.72,
+      "bid": 1.7,
+      "delta": -0.3896
+    },
+    "contractNote": null,
+    "qty": 2,
+    "status": "open",
+    "lastBid": 1.7
+  },
+  {
     "key": "2026-12-29|QQQ|put|Breaker:bear:677.31-678.08@2026-12-29T16:10:00Z",
     "id": "skip-2026-12-29-QQQ-put",
     "t": "2026-12-29T16:35:15.238Z",
@@ -24,7 +53,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.39
+    "lastBid": 1.45
   },
   {
     "key": "2026-12-29|SPY|put|FVG:bear:736.60-736.87@2026-12-29T15:55:00Z,Breaker:bear:736.39-736.74@2026-12-29T15:55:00Z",
@@ -79,7 +108,7 @@
     "contractNote": null,
     "qty": 6,
     "status": "open",
-    "lastBid": 0.55
+    "lastBid": 0.61
   },
   {
     "key": "2026-12-29|SPY|put|Breaker:bear:736.39-736.74@2026-12-29T15:55:00Z",
@@ -133,7 +162,7 @@
     "contractNote": null,
     "qty": 6,
     "status": "open",
-    "lastBid": 0.55
+    "lastBid": 0.61
   },
   {
     "key": "2026-12-29|IWM|put|Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z,Breaker:bear:266.69-266.94@2026-12-29T15:15:00Z,Breaker:bear:266.76-267.05@2026-12-29T15:15:00Z",
@@ -160,7 +189,7 @@
     "contractNote": null,
     "qty": 5,
     "status": "open",
-    "lastBid": 0.55
+    "lastBid": 0.61
   },
   {
     "key": "2026-12-29|IWM|put|FVG:bear:266.93-267.12@2026-12-29T15:15:00Z,Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z,Breaker:bear:266.69-266.94@2026-12-29T15:15:00Z,Breaker:bear:266.76-267.05@2026-12-29T15:15:00Z",
@@ -188,7 +217,7 @@
     "contractNote": null,
     "qty": 6,
     "status": "open",
-    "lastBid": 0.55
+    "lastBid": 0.61
   },
   {
     "key": "2026-12-29|QQQ|put|OB:bear:678.09-678.97@2026-12-29T14:50:00Z",
@@ -216,7 +245,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.69
+    "lastBid": 1.7
   },
   {
     "key": "2026-12-29|IWM|put|Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z,Breaker:bear:266.69-266.94@2026-12-29T15:15:00Z,Breaker:bear:266.73-266.85@2026-12-29T15:15:00Z,Breaker:bear:266.76-267.05@2026-12-29T15:15:00Z",
@@ -243,7 +272,7 @@
     "contractNote": null,
     "qty": 6,
     "status": "open",
-    "lastBid": 0.55
+    "lastBid": 0.61
   },
   {
     "key": "2026-12-29|IWM|put|FVG:bear:266.93-267.12@2026-12-29T15:15:00Z,Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z,Breaker:bear:266.69-266.94@2026-12-29T15:15:00Z,Breaker:bear:266.73-266.85@2026-12-29T15:15:00Z,Breaker:bear:266.76-267.05@2026-12-29T15:15:00Z",
@@ -271,7 +300,7 @@
     "contractNote": null,
     "qty": 6,
     "status": "open",
-    "lastBid": 0.55
+    "lastBid": 0.61
   },
   {
     "key": "2026-12-29|SPY|put|FVG:bear:736.68-739.11@2026-12-28T14:35:00Z,Breaker:bear:737.02-737.19@2026-12-29T15:10:00Z",
@@ -299,7 +328,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.46
+    "lastBid": 1.59
   },
   {
     "key": "2026-12-29|IWM|put|Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z",
@@ -326,7 +355,7 @@
     "contractNote": null,
     "qty": 7,
     "status": "open",
-    "lastBid": 0.55
+    "lastBid": 0.61
   },
   {
     "key": "2026-12-29|QQQ|put|FVG:bear:676.11-680.95@2026-12-28T14:30:00Z,FVG:bear:675.49-679.80@2026-12-28T14:35:00Z,OB:bear:678.09-678.97@2026-12-29T14:50:00Z",
@@ -488,7 +517,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 4.35
+    "lastBid": 4.3
   },
   {
     "key": "2026-12-29|IWM|call|FVG:bull:266.78-266.80@2026-12-28T20:55:00Z,OB:bull:266.69-266.94@2026-12-28T16:50:00Z,OB:bull:266.64-266.78@2026-12-28T16:50:00Z,OB:bull:266.73-266.85@2026-12-28T18:30:00Z,OB:bull:266.76-267.05@2026-12-28T20:55:00Z",
