@@ -24,7 +24,7 @@
     "contractNote": null,
     "qty": 7,
     "status": "open",
-    "lastBid": 0.56
+    "lastBid": 0.6
   },
   {
     "key": "2026-12-29|QQQ|put|FVG:bear:676.11-680.95@2026-12-28T14:30:00Z,FVG:bear:675.49-679.80@2026-12-28T14:35:00Z,OB:bear:678.09-678.97@2026-12-29T14:50:00Z",
@@ -53,7 +53,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.85
+    "lastBid": 1.58
   },
   {
     "key": "2026-12-29|IWM|call|OB:bull:266.76-267.05@2026-12-28T20:55:00Z",
@@ -114,7 +114,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.85
+    "lastBid": 1.58
   },
   {
     "key": "2026-12-29|IWM|call|OB:bull:266.69-266.94@2026-12-28T16:50:00Z,OB:bull:266.76-267.05@2026-12-28T20:55:00Z",
@@ -176,7 +176,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 4.15
+    "lastBid": 4.25
   },
   {
     "key": "2026-12-29|IWM|call|FVG:bull:266.78-266.80@2026-12-28T20:55:00Z,OB:bull:266.69-266.94@2026-12-28T16:50:00Z,OB:bull:266.64-266.78@2026-12-28T16:50:00Z,OB:bull:266.73-266.85@2026-12-28T18:30:00Z,OB:bull:266.76-267.05@2026-12-28T20:55:00Z",
@@ -240,7 +240,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 1.51
+    "lastBid": 1.89
   },
   {
     "key": "2026-12-29|SPY|call|FVG:bull:737.54-737.83@2026-12-28T18:30:00Z,OB:bull:737.79-738.11@2026-12-28T19:15:00Z,OB:bull:737.59-738.00@2026-12-28T19:15:00Z,Breaker:bull:737.45-737.65@2026-12-28T18:25:00Z",
@@ -339,7 +339,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.009
+    "lastBid": 2.27
   },
   {
     "key": "2026-12-29|SPY|call|OB:bull:737.79-738.11@2026-12-28T19:15:00Z,OB:bull:737.59-738.00@2026-12-28T19:15:00Z",
