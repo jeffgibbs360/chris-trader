@@ -237,10 +237,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const months = Math.max(6, Number(process.env.BACKTEST_MONTHS || 7));
   const api = alpaca({ keyId, secret });
   const start = new Date(Date.now() - months * 30.44 * 86400000).toISOString();
-  const { deepDive } = await import('./deepdive.js');
-  const report = await deepDive({ api, cfg, start });
-  console.log('\n' + report);
-  fs.mkdirSync(path.join(ROOT, 'backtest-results'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'backtest-results', 'backtest.txt'), report + '\n');
-  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + report + '\n```\n');
+  // Not awaited at top level: deepdive.js imports this file, which would deadlock.
+  (async () => {
+    const { deepDive } = await import('./deepdive.js');
+    const report = await deepDive({ api, cfg, start });
+    console.log('\n' + report);
+    fs.mkdirSync(path.join(ROOT, 'backtest-results'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'backtest-results', 'backtest.txt'), report + '\n');
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + report + '\n```\n');
+  })().catch((e) => { console.error(e); process.exit(1); });
 }
