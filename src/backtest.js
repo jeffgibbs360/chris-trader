@@ -87,7 +87,8 @@ export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
   const trades = [];
 
   const quoteFor = async (contract, timeIso, spot, iv) => {
-    if (priceProvider) {
+    // Price a trade's entry and exit from the same source, never a mix.
+    if (priceProvider && !contract.priceSource?.startsWith('ESTIMATE')) {
       const q = await priceProvider(contract, timeIso, spot, iv);
       if (q) return q;
     }
@@ -144,7 +145,7 @@ export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
         const pick = chooseContract({ symbol: sig.symbol, side: sig.decision, spot: sig.price,
           date, budget, cfg, iv });
         if (!pick) continue;
-        const q = await quoteFor({ ...pick, side: sig.decision }, t, sig.price, iv);
+        const q = await quoteFor({ ...pick, contract: pick.symbol, side: sig.decision }, t, sig.price, iv);
         if (q.ask * 100 > budget) continue;
         const qty = Math.max(1, Math.floor(budget / (q.ask * 100)));
         cash -= q.ask * 100 * qty;

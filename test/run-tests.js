@@ -450,4 +450,59 @@ function fakeAlpaca(barsBySym, getNow) {
   console.log(`✓ backtest (old ${result.old.all.trades} trades $${result.old.all.totalPnl.toFixed(2)} vs new ${result.new.all.trades} trades $${result.new.all.totalPnl.toFixed(2)}, ESTIMATE prices)`);
 }
 
+// ---------- 11. a failed sell is retried and never doubled; shares never lost ----------
+{
+  const play = async (mode, qty = 1) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chris-sell-'));
+    fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify({ startingCash: 500, cash: 400,
+      day: { date: '2026-12-14', trades: 1, pnl: 0 }, journal: [], equityHistory: [], scans: [],
+      position: { id: '2026-12-14-1', underlying: 'SPY', side: 'call', contract: 'X', strike: 600,
+        expiration: '2026-12-18', qty, entryPrice: 1, lastMid: 1, entryReasons: [] } }));
+    fs.writeFileSync(path.join(dir, 'trades.json'), '[]');
+    fs.writeFileSync(path.join(dir, 'skips.json'), '[]');
+    const orders = {}; let sent = 0; let maxLive = 0;
+    const live = () => Object.values(orders).filter((o) => o.status === 'new').length;
+    const api = {
+      clock: async () => ({ is_open: true, next_close: '2026-12-14T21:00:00Z' }),
+      optionSnapshots: async () => ({ X: { latestQuote: { bp: 0.6, ap: 0.64 } } }),
+      placeOrder: async (b) => {
+        sent++;
+        assert.ok(!Object.values(orders).some((o) => o.cid === b.client_order_id), 'client id reused on a live order');
+        if (sent === 1 && mode === 'lost') throw new Error('timeout');
+        const o = { id: `o${sent}`, cid: b.client_order_id, filled_qty: b.qty, filled_avg_price: '0.6', status: 'filled' };
+        if (sent === 1 && mode === 'rejected') Object.assign(o, { status: 'rejected', filled_qty: '0' });
+        if (sent === 1 && mode === 'slow') Object.assign(o, { status: 'new', filled_qty: '0' });
+        if (sent === 1 && mode === 'partial') Object.assign(o, { status: 'new', filled_qty: '1' });
+        orders[o.id] = o; maxLive = Math.max(maxLive, live());
+        if (sent === 1 && mode === 'landed') throw new Error('timeout'); // broker has it, we saw an error
+        return o;
+      },
+      getOrder: async (id) => ({ ...orders[id] }),
+      getOrderByClientId: async (c) => Object.values(orders).find((o) => o.cid === c) ?? null,
+      cancelOrder: async (id) => { orders[id].status = 'canceled'; },
+    };
+    let checks = 0; let closed = false;
+    while (!closed && checks < 5) {
+      const r = await monitorPosition({ api, now: new Date(Date.UTC(2026, 11, 14, 17, 0, 30 * checks)), dataDir: dir, sleep: async () => {}, cfg });
+      closed = r.closed; checks++;
+    }
+    const st = JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
+    const tr = JSON.parse(fs.readFileSync(path.join(dir, 'trades.json')));
+    const sold = Object.values(orders).reduce((a, o) => a + Number(o.filled_qty), 0);
+    assert.ok(closed && checks <= 2, `${mode}: closed within 2 checks`);
+    assert.equal(sold, qty, `${mode}: sold exactly what he held`);
+    assert.ok(maxLive <= 1, `${mode}: one live sell at most`);
+    assert.equal(st.position, null); assert.equal(tr.length, 1);
+    assert.ok(Math.abs(st.cash - (400 + 60 * qty)) < 1e-9, `${mode}: cash adds up`);
+    assert.ok(Math.abs(tr[0].pnl + 40 * qty) < 1e-9, `${mode}: P&L adds up`);
+    return sent;
+  };
+  assert.equal(await play('lost'), 2);
+  assert.equal(await play('landed'), 1, 'order that did land is found, not resent');
+  assert.equal(await play('rejected'), 2);
+  assert.equal(await play('slow'), 2);
+  assert.equal(await play('partial', 2), 2);
+  console.log('✓ failed sells retry, never double');
+}
+
 console.log('All tests passed.');

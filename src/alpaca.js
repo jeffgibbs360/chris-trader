@@ -73,6 +73,11 @@ export function alpaca({ keyId, secret, fetchImpl = fetch }) {
 
     placeOrder: (body) => call(TRADE, '/v2/orders', { method: 'POST', body: JSON.stringify(body) }),
     getOrder: (id) => call(TRADE, `/v2/orders/${id}`),
+    // Returns the order, or null when the broker says it never received it.
+    getOrderByClientId: async (cid) => {
+      try { return await call(TRADE, `/v2/orders:by_client_order_id?client_order_id=${encodeURIComponent(cid)}`); }
+      catch (e) { if (/→ 404:/.test(e.message)) return null; throw e; }
+    },
     cancelOrder: (id) => call(TRADE, `/v2/orders/${id}`, { method: 'DELETE' }),
     positions: () => call(TRADE, '/v2/positions'),
   };

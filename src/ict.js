@@ -99,7 +99,9 @@ export function tappedBefore(zone, bars, uptoIdx) {
   return false;
 }
 
-export const zoneKey = (z) => `${z.kind}:${z.dir}:${z.bottom.toFixed(2)}-${z.top.toFixed(2)}@${z.formedAt}`;
+// Keyed by candle time, not position in the list: the history window slides
+// every check, so a position would give the same zone a new name each time.
+export const zoneKey = (z, bars) => `${z.kind}:${z.dir}:${z.bottom.toFixed(2)}-${z.top.toFixed(2)}@${bars[z.formedAt].t}`;
 
 // Opening gap between the previous session close and today's open.
 export function openingGap(prevClose, todayOpen, sessionBars) {

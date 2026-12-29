@@ -99,7 +99,7 @@ export function analyze(symbol, rawBars, cfg) {
     const trendOk = !tc.enabled || (dir === 'bull' ? trend.rising : trend.falling);
     if (tc.enabled && trendOk) reasons.push(`${dir === 'bull' ? 'Rising' : 'Falling'} ${tc.period || 20}-bar average`);
     sides[dir] = { score, reasons, hasZone: hits.length > 0, vwapOk, reaction, trendOk,
-      zoneKeys: hits.map(zoneKey) };
+      zoneKeys: hits.map((z) => zoneKey(z, bars)) };
   }
 
   const qualifies = (s) => s.hasZone && s.vwapOk && s.reaction && s.trendOk && s.score >= cfg.minScore;

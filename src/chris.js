@@ -106,9 +106,10 @@ export async function selectContract(api, scan, side, budget, nowDate, cfg) {
 
 async function waitForFill(api, orderId, sleep, tries = 15) {
   for (let i = 0; i < tries; i++) {
-    const o = await api.getOrder(orderId);
+    let o;
+    try { o = await api.getOrder(orderId); } catch { await sleep(2000); continue; } // brief network error: keep waiting
     if (o.status === 'filled') return { qty: Number(o.filled_qty), price: Number(o.filled_avg_price) };
-    if (['canceled', 'expired', 'rejected'].includes(o.status)) return null;
+    if (['canceled', 'expired', 'rejected'].includes(o.status)) break;
     await sleep(2000);
   }
   try { await api.cancelOrder(orderId); } catch { /* may have filled meanwhile */ }
@@ -136,48 +137,79 @@ function persist(dataDir, state, trades, skips) {
   if (skips) fs.writeFileSync(path.join(dataDir, 'skips.json'), JSON.stringify(skips, null, 2));
 }
 
-// Close the open position once. If a sell is already pending, only reconcile
-// that order — never place another. Returns {closed, alerts} and mutates
-// state/trades. `journal` is a callback.
+// Close the open position. Never two live sell orders: a new one is sent only
+// after the broker confirms the last one is dead (cancelled, rejected, or never
+// received). A sell that fails is retried on the next check, so a stop loss can
+// never get stuck. Returns {closed, alerts} and mutates state/trades.
+const DEAD = ['canceled', 'expired', 'rejected'];
+
 export async function closePosition({ api, state, trades, dataDir, reason, now, sleep, journal }) {
   const alerts = [];
   const p = state.position;
   if (!p) return { closed: false, alerts };
-  let orderId = p.sellPending?.orderId ?? null;
+  p.soldQty ??= 0;
+  p.soldProceeds ??= 0;
+  const cidFor = (n) => (n > 1 ? `${sellClientOrderId(p)}-${n}` : sellClientOrderId(p));
+
   if (!p.sellPending) {
-    p.sellPending = { reason, at: now.toISOString(), clientOrderId: sellClientOrderId(p), orderId: null };
+    p.sellPending = { reason, at: now.toISOString(), attempt: 1, clientOrderId: cidFor(1), orderId: null, sent: false };
+  }
+  const sp = p.sellPending;
+
+  // An earlier attempt may have reached the broker even though we saw an error.
+  if (!sp.orderId && sp.sent) {
+    const found = await api.getOrderByClientId(sp.clientOrderId); // null = broker never got it; throws if unsure
+    if (found) sp.orderId = found.id;
+  }
+  if (!sp.orderId) {
+    sp.sent = true;
     persist(dataDir, state, trades, null); // guard on disk before any order
     try {
       const order = await api.placeOrder({
-        symbol: p.contract, qty: String(p.qty), side: 'sell', type: 'market',
-        time_in_force: 'day', client_order_id: p.sellPending.clientOrderId,
+        symbol: p.contract, qty: String(p.qty - p.soldQty), side: 'sell', type: 'market',
+        time_in_force: 'day', client_order_id: sp.clientOrderId,
       });
-      orderId = order.id;
-      p.sellPending.orderId = orderId;
+      sp.orderId = order.id;
       persist(dataDir, state, trades, null);
     } catch (e) {
-      // e.g. duplicate client_order_id: an earlier attempt already sent it.
-      journal(`Sell order for ${p.contract} may already be in (${e.message}). Not sending another; will reconcile.`);
+      journal(`Sell order for ${p.contract} hit an error (${e.message}). Checking with the broker, then trying again.`);
       return { closed: false, alerts };
     }
   }
-  if (!orderId) return { closed: false, alerts }; // sent but id unknown: reconcile later, never resend
-  const fill = await waitForFill(api, orderId, sleep);
-  if (!fill) {
-    journal(`Tried to close ${p.contract} (${p.sellPending.reason}) but the sell didn't fill. Will reconcile, not resend.`);
+
+  await waitForFill(api, sp.orderId, sleep);
+  const o = await api.getOrder(sp.orderId);
+  if (o.status !== 'filled' && !DEAD.includes(o.status)) {
+    journal(`Sell for ${p.contract} is still working at the broker. Checking again shortly.`);
+    persist(dataDir, state, trades, null);
     return { closed: false, alerts };
   }
-  const exitReason = p.sellPending.reason;
-  const pnl = (fill.price - p.entryPrice) * 100 * fill.qty;
-  state.cash += fill.price * 100 * fill.qty;
+  // The order is finished. Book whatever sold.
+  const got = Number(o.filled_qty) || 0;
+  if (got > 0) {
+    p.soldQty += got;
+    p.soldProceeds += got * Number(o.filled_avg_price);
+    state.cash += got * Number(o.filled_avg_price) * 100;
+  }
+  if (p.soldQty < p.qty) {
+    const attempt = (sp.attempt ?? 1) + 1;
+    p.sellPending = { reason: sp.reason, at: now.toISOString(), attempt, clientOrderId: cidFor(attempt), orderId: null, sent: false };
+    persist(dataDir, state, trades, null);
+    journal(`Sell for ${p.contract} came back ${o.status} with ${p.soldQty} of ${p.qty} sold. Trying again on the next check.`);
+    return { closed: false, alerts };
+  }
+
+  const exitReason = sp.reason;
+  const exitPrice = p.soldProceeds / p.soldQty;
+  const pnl = (exitPrice - p.entryPrice) * 100 * p.qty;
   if (state.day) state.day.pnl += pnl;
-  const { sellPending, ...clean } = p;
+  const { sellPending, soldQty, soldProceeds, ...clean } = p;
   trades.unshift({
-    ...clean, exitTime: now.toISOString(), exitPrice: fill.price, exitReason,
-    pnl, pnlPct: ((fill.price - p.entryPrice) / p.entryPrice) * 100,
+    ...clean, exitTime: now.toISOString(), exitPrice, exitReason,
+    pnl, pnlPct: ((exitPrice - p.entryPrice) / p.entryPrice) * 100,
   });
-  journal(`Closed ${p.underlying} ${p.side.toUpperCase()} ${p.strike} at ${money(fill.price)} — ${exitReason}. P&L ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}.`);
-  alerts.push(`${pnl >= 0 ? '🟢' : '🔴'} **CLOSED ${p.underlying} $${p.strike} ${p.side.toUpperCase()}** ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}: in at ${money(p.entryPrice)}, out at ${money(fill.price)} (${fill.qty}×). ${exitReason}. Today ${state.day && state.day.pnl >= 0 ? '+' : '−'}${money(Math.abs(state.day?.pnl ?? 0))}, account ${money(state.cash)}.`);
+  journal(`Closed ${p.underlying} ${p.side.toUpperCase()} ${p.strike} at ${money(exitPrice)} — ${exitReason}. P&L ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}.`);
+  alerts.push(`${pnl >= 0 ? '🟢' : '🔴'} **CLOSED ${p.underlying} $${p.strike} ${p.side.toUpperCase()}** ${pnl >= 0 ? '+' : '−'}${money(Math.abs(pnl))}: in at ${money(p.entryPrice)}, out at ${money(exitPrice)} (${p.qty}×). ${exitReason}. Today ${state.day && state.day.pnl >= 0 ? '+' : '−'}${money(Math.abs(state.day?.pnl ?? 0))}, account ${money(state.cash)}.`);
   state.position = null;
   persist(dataDir, state, trades, null);
   return { closed: true, alerts };
@@ -330,6 +362,7 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
           contractFallback: !!fallback,
         };
         taken = { symbol: sig.symbol, side: sig.decision };
+        persist(dataDir, state, trades, null); // remember the buy before anything else can fail
         journal(`Bought ${fill.qty}× ${sig.symbol} ${pick.strike} ${sig.decision.toUpperCase()} exp ${pick.expiration} at ${money(fill.price)} (${money(fill.price * 100 * fill.qty)}).${fallback ? ` Note: no ${cfg.preferredMinDaysToExpiry}-${cfg.preferredMaxDaysToExpiry} day contract fit, so this is a ${cfg.fallbackMinDaysToExpiry}-${cfg.fallbackMaxDaysToExpiry} day fallback.` : ''} Why: ${sig.reasons.join('; ')}.`);
         alerts.push(`🔵 **OPENED ${sig.symbol} $${pick.strike} ${sig.decision.toUpperCase()}** ${fill.qty}× at ${money(fill.price)} (${money(fill.price * 100 * fill.qty)}), expires ${pick.expiration}. Score ${sig.score}. Trade ${state.day.trades} of ${cfg.maxTradesPerDay} today. Why: ${sig.reasons.join('; ')}.`);
         break;
@@ -339,7 +372,8 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
 
 
   // 3b. Shadow log: setups that passed the OLD rules but were not taken.
-  if (cfg.skipLogging) {
+  // Paper notes only: an error here is logged and must never disturb a real position.
+  if (cfg.skipLogging) try {
     // Track open shadow positions with the same exits (enter ask, exit bid).
     const openSkips = skips.filter((x) => x.status === 'open' && x.contract);
     if (openSkips.length) {
@@ -389,7 +423,7 @@ export async function run({ api, now = new Date(), dataDir = path.join(ROOT, 'do
         journal(`Shadow skip: ${old.symbol} ${old.decision} passed old rules (score ${old.score}) — blocked: ${reason}. Tracking on paper only, no order.`);
       }
     }
-  }
+  } catch (e) { console.log(`Skip log error, ignored: ${e.message}`); }
 
   // No-trade days are fine. Say so once, after the entry window closes.
   if (state.day.trades === 0 && !state.day.noTradeNoted && (minutes > toMin(cfg.noEntriesAfter) || lateDay)) {
