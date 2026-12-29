@@ -1,5 +1,32 @@
 [
   {
+    "key": "2026-12-29|IWM|put|Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z,Breaker:bear:266.69-266.94@2026-12-29T15:15:00Z,Breaker:bear:266.73-266.85@2026-12-29T15:15:00Z,Breaker:bear:266.76-267.05@2026-12-29T15:15:00Z",
+    "id": "skip-2026-12-29-IWM-put",
+    "t": "2026-12-29T15:45:15.241Z",
+    "symbol": "IWM",
+    "side": "put",
+    "reason": "v2: no live first-tap same-day zone",
+    "score": 4,
+    "reasons": [
+      "Tapped bearish Breaker 266.73–267.56",
+      "Below VWAP 267.07",
+      "Bearish reaction candle"
+    ],
+    "underlyingPrice": 266.75,
+    "contract": {
+      "symbol": "IWM261230P00266000",
+      "strike": 266,
+      "expiration": "2026-12-30",
+      "ask": 0.61,
+      "bid": 0.6,
+      "delta": -0.3628
+    },
+    "contractNote": null,
+    "qty": 6,
+    "status": "open",
+    "lastBid": 0.6
+  },
+  {
     "key": "2026-12-29|IWM|put|FVG:bear:266.93-267.12@2026-12-29T15:15:00Z,Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z,Breaker:bear:266.69-266.94@2026-12-29T15:15:00Z,Breaker:bear:266.73-266.85@2026-12-29T15:15:00Z,Breaker:bear:266.76-267.05@2026-12-29T15:15:00Z",
     "id": "skip-2026-12-29-IWM-put",
     "t": "2026-12-29T15:40:15.235Z",
@@ -53,7 +80,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.35
+    "lastBid": 1.33
   },
   {
     "key": "2026-12-29|IWM|put|Breaker:bear:266.73-267.56@2026-12-28T16:35:00Z",
@@ -242,7 +269,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 4.05
+    "lastBid": 4.2
   },
   {
     "key": "2026-12-29|IWM|call|FVG:bull:266.78-266.80@2026-12-28T20:55:00Z,OB:bull:266.69-266.94@2026-12-28T16:50:00Z,OB:bull:266.64-266.78@2026-12-28T16:50:00Z,OB:bull:266.73-266.85@2026-12-28T18:30:00Z,OB:bull:266.76-267.05@2026-12-28T20:55:00Z",
@@ -306,7 +333,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.1
+    "lastBid": 2.09
   },
   {
     "key": "2026-12-29|SPY|call|FVG:bull:737.54-737.83@2026-12-28T18:30:00Z,OB:bull:737.79-738.11@2026-12-28T19:15:00Z,OB:bull:737.59-738.00@2026-12-28T19:15:00Z,Breaker:bull:737.45-737.65@2026-12-28T18:25:00Z",
@@ -405,7 +432,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.59
+    "lastBid": 2.48
   },
   {
     "key": "2026-12-29|SPY|call|OB:bull:737.79-738.11@2026-12-28T19:15:00Z,OB:bull:737.59-738.00@2026-12-28T19:15:00Z",
