@@ -505,4 +505,19 @@ function fakeAlpaca(barsBySym, getNow) {
   console.log('✓ failed sells retry, never double');
 }
 
+// ---------- 12. deep backtest: fixed sizing, real-price path, stop/target inside a candle ----------
+{
+  const { deepDive } = await import('../src/deepdive.js');
+  const bars = { SPY: makeDays(42, 30, 0.02), QQQ: makeDays(43, 30, -0.01), IWM: makeDays(44, 30, 0) };
+  const api = { bars: async () => bars, optionBars: async ([s]) => ({ [s]: [] }) };
+  const rep = await deepDive({ api, cfg, start: bars.SPY[0].t, log: () => {} });
+  assert.ok(rep.includes('SIGNAL CHECK') && rep.includes('check period'));
+  const flat = async (c) => ({ bid: 0.98, ask: 1.02, mid: 1, source: 'REAL', ...(c.priceSource ? { low: 0.5, high: 2, open: 1 } : {}) });
+  const { trades } = await simulate(bars, cfgForRules(cfg, 'old'), { priceProvider: flat, fixedCash: true });
+  assert.ok(trades.length > 0 && trades.every((x) => x.exitReason === 'Stop loss'), 'stop assumed before target');
+  assert.ok(trades.every((x) => x.exitPrice <= 1.02 * 0.7), 'stop fills at stop less spread');
+  assert.ok(trades.every((x) => x.qty === Math.floor(cfg.startingCash * 0.4 / 102)), 'same size every trade');
+  console.log('✓ deep backtest');
+}
+
 console.log('All tests passed.');

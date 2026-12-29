@@ -66,7 +66,7 @@ Want a preview before Monday? Open the dashboard with `?demo` on the end. It sho
 
 ## Backtest
 
-**Actions → Chris backtest (old vs new rules) → Run workflow** compares the old v1 rules against v2 over at least 6 months, reusing the live strategy code, with no future data and bid/ask costs included. It reports trades, win rate, average win/loss, total P&L and worst drawdown, plus the most recent 2 months separately, and uploads the full results as an artifact. If the Alpaca plan has no historical option prices, prices are Black-Scholes **estimates** and the report says so. The rules were not tuned to the results. The backtest never places orders.
+**Actions → Chris backtest (old vs new rules) → Run workflow** runs a deep backtest over the number of months you enter (6 or more). It reuses the live strategy code with no future data, sizes every trade from a fresh account, and splits results by rule set, start time, ticker, side, setup and score, with the last third of the period held back as a check. It also measures whether the signals point the right way before any option costs. Prices come from real option candles where available and model estimates otherwise. It never places orders or changes the live rules.
 
 ## Notes
 

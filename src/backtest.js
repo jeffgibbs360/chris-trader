@@ -21,7 +21,7 @@ const toMin = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + 
 const addDays = (iso, n) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const isWeekday = (iso) => ![0, 6].includes(new Date(`${iso}T12:00:00Z`).getUTCDay());
 const dte = (a, b) => Math.round((new Date(`${b}T12:00:00Z`) - new Date(`${a}T12:00:00Z`)) / 86400000);
-const occ = (sym, exp, side, strike) =>
+export const occ = (sym, exp, side, strike) =>
   `${sym}${exp.slice(2).replaceAll('-', '')}${side === 'call' ? 'C' : 'P'}${String(Math.round(strike * 1000)).padStart(8, '0')}`;
 
 // Pick a contract the same way live selection does (expiry preference, delta
@@ -75,7 +75,11 @@ export function metrics(trades, startingCash) {
 // Simulate one rule set. barsBySym: {SYM: [{t,o,h,l,c,v}]} ascending.
 // priceProvider(contract, timeIso, spot, iv) -> {bid, ask, source} may be
 // async; default is the labelled Black-Scholes estimate.
-export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
+// fixedCash: every trade is sized from a full starting account, so a shrinking
+// balance can't end the test early. halfSpread: assumed half bid/ask cost.
+// scanCache: Map reused across runs whose signal rules are identical.
+// onSignal(scan, t) sees every qualifying signal, taken or not.
+export async function simulate(barsBySym, cfg, { priceProvider = null, fixedCash = false, halfSpread = 0.04, scanCache = null, onSignal = null } = {}) {
   const symbols = Object.keys(barsBySym);
   const times = [...new Set(symbols.flatMap((s) => barsBySym[s].map((b) => b.t)))].sort();
   const idx = Object.fromEntries(symbols.map((s) => [s, 0]));
@@ -85,6 +89,9 @@ export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
   let position = null;
   let day = null;
   const trades = [];
+  // Last regular bar of each day, i.e. the published market schedule (half days).
+  const lastMinute = {};
+  for (const t of times) { const e = et(t); lastMinute[e.date] = Math.max(lastMinute[e.date] ?? 0, Math.min(e.minutes, 955)); }
 
   const quoteFor = async (contract, timeIso, spot, iv) => {
     // Price a trade's entry and exit from the same source, never a mix.
@@ -94,7 +101,7 @@ export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
     }
     const T = Math.max(0.2, (new Date(`${contract.expiration}T21:00:00Z`) - new Date(timeIso)) / 86400000) / 365;
     const { price } = bsPrice({ S: spot, K: contract.strike, T, iv, type: contract.side });
-    return { ...estimatedQuote(price), source: 'ESTIMATE (Black-Scholes)' };
+    return { ...estimatedQuote(price, halfSpread), source: 'ESTIMATE (Black-Scholes)' };
   };
 
   for (const t of times) {
@@ -114,7 +121,12 @@ export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
     for (const s of symbols) {
       while (idx[s] < barsBySym[s].length && barsBySym[s][idx[s]].t <= t) idx[s]++;
       const upto = barsBySym[s].slice(Math.max(0, idx[s] - 220), idx[s]);
-      if (upto.length && upto.at(-1).t === t) scans[s] = analyze(s, upto, cfg);
+      if (upto.length && upto.at(-1).t === t) {
+        const key = `${s}|${t}`;
+        scans[s] = scanCache?.get(key) ?? analyze(s, upto, cfg);
+        scanCache?.set(key, scans[s]);
+        if (onSignal && scans[s].decision !== 'none') onSignal(scans[s], t);
+      }
     }
 
     // Exit first, priced at this bar (after entry bar), exit at bid.
@@ -122,8 +134,21 @@ export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
       const scan = scans[position.underlying];
       const iv = trailingVol(dailyCloses[position.underlying]);
       const q = await quoteFor(position, t, scan.price, iv);
-      const reason = exitCheck(position, q.bid, scan, minutes,
-        { ...cfg, flattenAtMinutes: toMin(cfg.flattenAt) });
+      // Live Chris checks price every 30 seconds, so use the bar's low/high when
+      // we have them. Stop is assumed to come first, and a gap fills at the open.
+      const e = position.entryPrice;
+      const stop = e * (1 - cfg.stopLossPct);
+      const target = e * (1 + cfg.takeProfitPct);
+      const half = q.mid - q.bid;
+      let reason = null;
+      if (q.low != null && q.low <= stop) {
+        reason = 'Stop loss'; q.bid = Math.max(0.01, Math.min(stop, q.open) - half);
+      } else if (q.high != null && q.high >= target) {
+        reason = 'Take profit'; q.bid = Math.max(target, q.open) - half;
+      } else {
+        reason = exitCheck(position, q.mid, scan, minutes, { ...cfg, flattenAtMinutes: toMin(cfg.flattenAt) });
+        if (!reason && minutes >= lastMinute[date] - 10) reason = 'Market closing soon';
+      }
       if (reason) {
         const pnl = (q.bid - position.entryPrice) * 100 * position.qty;
         cash += q.bid * 100 * position.qty;
@@ -135,10 +160,12 @@ export async function simulate(barsBySym, cfg, { priceProvider = null } = {}) {
     }
 
     // Entries: same guardrails as live. Chris is never forced to trade.
-    const windowOpen = minutes >= toMin(cfg.noEntriesBefore) && minutes <= toMin(cfg.noEntriesAfter);
+    const windowOpen = minutes >= toMin(cfg.noEntriesBefore) && minutes <= toMin(cfg.noEntriesAfter)
+      && minutes <= lastMinute[date] - 45;
     if (!position && windowOpen && day.trades < cfg.maxTradesPerDay && day.pnl > -cfg.dailyLossLimit) {
       const signals = Object.values(scans).filter((s) => s.decision !== 'none')
         .sort((a, b) => b.score - a.score);
+      if (fixedCash) cash = cfg.startingCash;
       for (const sig of signals) {
         const budget = cash * cfg.maxRiskPerTradePct;
         const iv = trailingVol(dailyCloses[sig.symbol]);
@@ -210,42 +237,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const months = Math.max(6, Number(process.env.BACKTEST_MONTHS || 7));
   const api = alpaca({ keyId, secret });
   const start = new Date(Date.now() - months * 30.44 * 86400000).toISOString();
-  const barsBySym = await api.bars(cfg.watchlist, start);
-  for (const s of cfg.watchlist) console.log(`${s}: ${barsBySym[s].length} bars since ${start}`);
-
-  // Try real historical option prices; many plans don't include them.
-  let priceProvider = null;
-  let label = 'ESTIMATE (Black-Scholes model, trailing-vol IV, estimated spread)';
-  if (api.optionBars) {
-    try {
-      const probeSym = occ('SPY', addDays(new Date().toISOString().slice(0, 10), 3), 'call',
-        Math.round(barsBySym.SPY.at(-1).c));
-      await api.optionBars([probeSym], start);
-      const cache = new Map();
-      priceProvider = async (contract, timeIso) => {
-        if (!cache.has(contract.contract)) {
-          try { cache.set(contract.contract, await api.optionBars([contract.contract], start)); }
-          catch { cache.set(contract.contract, null); }
-        }
-        const bars = cache.get(contract.contract)?.[contract.contract] || [];
-        const bar = bars.filter((b) => b.t <= timeIso).at(-1);
-        if (!bar) return null; // fall back to estimate for this contract
-        const q = estimatedQuote(bar.c);
-        return { ...q, source: 'REAL historical option bar close, spread ESTIMATED' };
-      };
-      label = 'REAL historical option bars where available (spread estimated); ESTIMATE otherwise';
-    } catch (e) {
-      console.log(`Historical option prices unavailable on this plan (${e.message.slice(0, 120)}). Using ESTIMATES.`);
-    }
-  }
-  const result = await runBacktest({ barsBySym, cfg, priceProvider });
-  const report = formatReport(result, label);
+  const { deepDive } = await import('./deepdive.js');
+  const report = await deepDive({ api, cfg, start });
   console.log('\n' + report);
   fs.mkdirSync(path.join(ROOT, 'backtest-results'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, 'backtest-results', 'backtest.json'),
-    JSON.stringify({ priceSource: label, ...result }, null, 2));
   fs.writeFileSync(path.join(ROOT, 'backtest-results', 'backtest.txt'), report + '\n');
-  if (process.env.GITHUB_STEP_SUMMARY) {
-    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + report + '\n```\n');
-  }
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '```\n' + report + '\n```\n');
 }

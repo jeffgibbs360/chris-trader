@@ -38,7 +38,7 @@ export function trailingVol(dailyCloses, lookback = 20) {
 }
 
 // Estimated bid/ask around a model mid: spread is a cost, never free.
-export function estimatedQuote(mid) {
-  const half = Math.max(0.01, mid * 0.04);
+export function estimatedQuote(mid, halfPct = 0.04) {
+  const half = Math.max(0.01, mid * halfPct);
   return { bid: Math.max(0.01, mid - half), ask: mid + half, mid };
 }
