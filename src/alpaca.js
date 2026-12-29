@@ -53,6 +53,24 @@ export function alpaca({ keyId, secret, fetchImpl = fetch }) {
       return r.snapshots || {};
     },
 
+    // Historical option bars (backtest only). Availability depends on the
+    // Alpaca plan; callers must fall back to labelled estimates on error.
+    async optionBars(symbols, startIso) {
+      const out = Object.fromEntries(symbols.map((x) => [x, []]));
+      let token = null;
+      do {
+        const q = new URLSearchParams({
+          symbols: symbols.join(','), timeframe: '5Min', start: startIso,
+          limit: '10000', sort: 'asc',
+        });
+        if (token) q.set('page_token', token);
+        const r = await call(DATA, `/v1beta1/options/bars?${q}`);
+        for (const [sym, list] of Object.entries(r.bars || {})) out[sym].push(...list);
+        token = r.next_page_token;
+      } while (token);
+      return out;
+    },
+
     placeOrder: (body) => call(TRADE, '/v2/orders', { method: 'POST', body: JSON.stringify(body) }),
     getOrder: (id) => call(TRADE, `/v2/orders/${id}`),
     cancelOrder: (id) => call(TRADE, `/v2/orders/${id}`, { method: 'DELETE' }),

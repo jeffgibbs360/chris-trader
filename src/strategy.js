@@ -7,10 +7,25 @@
 // because nothing set up is a correct outcome, not a failure.
 
 import { sessionVwap, bollinger } from './indicators.js';
-import { allZones, isLive, openingGap } from './ict.js';
+import { allZones, isLive, openingGap, tappedBefore, zoneKey } from './ict.js';
 import { et, isRegular } from './time.js';
 
 const ZONE_POINTS = { OB: 2, Breaker: 2, FVG: 1 };
+
+// The live config is v2. `oldRules` in config.json holds the v1 overrides so
+// skip-logging and the backtest can score the exact same code both ways.
+export function cfgForRules(cfg, which = 'new') {
+  if (which !== 'old') return cfg;
+  const { oldRules, ...rest } = cfg;
+  return { ...rest, ...(oldRules || {}) };
+}
+
+const sma = (closes, endIdx, period) => {
+  if (endIdx - period + 1 < 0) return null;
+  let sum = 0;
+  for (let i = endIdx - period + 1; i <= endIdx; i++) sum += closes[i];
+  return sum / period;
+};
 const fmt = (n) => Number(n).toFixed(2);
 
 export function analyze(symbol, rawBars, cfg) {
@@ -30,16 +45,26 @@ export function analyze(symbol, rawBars, cfg) {
 
   // Zones from yesterday + today that formed before this candle and are still live.
   const lookbackStart = Math.max(0, lastIdx - cfg.zoneLookbackBars);
-  const zones = allZones(bars).filter(
+  const zones = allZones(bars, { sameDayOnly: !!cfg.sameDayZonesOnly }).filter(
     (z) => z.formedAt >= lookbackStart && z.formedAt < lastIdx && isLive(z, bars, lastIdx),
   );
+
+  // v2 trend check: 20-bar average now vs 6 bars ago.
+  const closes = bars.map((b) => b.c);
+  const tc = cfg.trendCheck || {};
+  const maNow = sma(closes, lastIdx, tc.period || 20);
+  const maThen = sma(closes, lastIdx - (tc.lookbackBars || 6), tc.period || 20);
+  const trend = { maNow, maThen, rising: maNow != null && maThen != null && maNow > maThen,
+    falling: maNow != null && maThen != null && maNow < maThen };
 
   const tested = (z) => last.l <= z.top && last.h >= z.bottom; // this candle traded into the zone
   const sides = {};
   for (const dir of ['bull', 'bear']) {
     const reasons = [];
     let score = 0;
-    const hits = zones.filter((z) => z.dir === dir && tested(z));
+    // v2: a zone counts only on its first tap after it forms.
+    const hits = zones.filter((z) => z.dir === dir && tested(z)
+      && (!cfg.firstTapOnly || !tappedBefore(z, bars, lastIdx)));
     const used = new Set();
     for (const z of hits) {
       if (used.has(z.kind)) continue; // count each zone type once
@@ -55,11 +80,11 @@ export function analyze(symbol, rawBars, cfg) {
 
     if (bb) {
       if (dir === 'bull') {
-        if (last.l <= bb.lower) { score += 1; reasons.push(`Bounced off lower Bollinger ${fmt(bb.lower)}`); }
+        if (last.l <= bb.lower && (!cfg.bbBounceRequiresCloseBackInside || last.c > bb.lower)) { score += 1; reasons.push(`Bounced off lower Bollinger ${fmt(bb.lower)}`); }
         else if (last.l <= bb.mid && last.c > bb.mid) { score += 1; reasons.push(`Reclaimed Bollinger mid ${fmt(bb.mid)}`); }
         if (last.c > bb.upper) { score -= 2; reasons.push('Overextended above upper band (−2)'); }
       } else {
-        if (last.h >= bb.upper) { score += 1; reasons.push(`Rejected upper Bollinger ${fmt(bb.upper)}`); }
+        if (last.h >= bb.upper && (!cfg.bbBounceRequiresCloseBackInside || last.c < bb.upper)) { score += 1; reasons.push(`Rejected upper Bollinger ${fmt(bb.upper)}`); }
         else if (last.h >= bb.mid && last.c < bb.mid) { score += 1; reasons.push(`Lost Bollinger mid ${fmt(bb.mid)}`); }
         if (last.c < bb.lower) { score -= 2; reasons.push('Overextended below lower band (−2)'); }
       }
@@ -71,10 +96,13 @@ export function analyze(symbol, rawBars, cfg) {
       if (dir === 'bear' && gap.dir === 'up') { score += 1; reasons.push(`Unfilled gap below, target ${fmt(gap.prevClose)}`); }
     }
 
-    sides[dir] = { score, reasons, hasZone: hits.length > 0, vwapOk, reaction };
+    const trendOk = !tc.enabled || (dir === 'bull' ? trend.rising : trend.falling);
+    if (tc.enabled && trendOk) reasons.push(`${dir === 'bull' ? 'Rising' : 'Falling'} ${tc.period || 20}-bar average`);
+    sides[dir] = { score, reasons, hasZone: hits.length > 0, vwapOk, reaction, trendOk,
+      zoneKeys: hits.map(zoneKey) };
   }
 
-  const qualifies = (s) => s.hasZone && s.vwapOk && s.reaction && s.score >= cfg.minScore;
+  const qualifies = (s) => s.hasZone && s.vwapOk && s.reaction && s.trendOk && s.score >= cfg.minScore;
   let decision = 'none';
   let pick = sides.bull.score >= sides.bear.score ? sides.bull : sides.bear;
   if (qualifies(sides.bull) && (!qualifies(sides.bear) || sides.bull.score >= sides.bear.score)) {
@@ -91,6 +119,7 @@ export function analyze(symbol, rawBars, cfg) {
     bb,
     gap,
     liveZones: zones.length,
+    trend,
     bull: sides.bull,
     bear: sides.bear,
     decision,
@@ -100,6 +129,8 @@ export function analyze(symbol, rawBars, cfg) {
 }
 
 // Should Chris close the open position? Returns a reason string or null.
+// `scan` may be null for the 30-second price checks: stop / take-profit /
+// end-of-day only. VWAP exits stay on completed 5-minute candles.
 export function exitCheck(position, optionMid, scan, nowMinutes, cfg) {
   const change = (optionMid - position.entryPrice) / position.entryPrice;
   if (change >= cfg.takeProfitPct) return `Take profit +${(change * 100).toFixed(0)}%`;

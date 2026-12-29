@@ -3,9 +3,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { analyze } from '../src/strategy.js';
-import { findFVGs, findOrderBlocks, findBreakers } from '../src/ict.js';
-import { run } from '../src/chris.js';
+import { analyze, cfgForRules, exitCheck } from '../src/strategy.js';
+import { findFVGs, findOrderBlocks, findBreakers, tappedBefore } from '../src/ict.js';
+import { run, selectContract, monitorPosition, closePosition } from '../src/chris.js';
+import { addSkip, trackSkips, skipSummary } from '../src/skips.js';
+import { simulate, runBacktest, metrics, formatReport, chooseContract } from '../src/backtest.js';
+import { bsPrice, estimatedQuote } from '../src/pricing.js';
 import { session } from '../src/session.js';
 import { notifier } from '../src/notify.js';
 
@@ -237,4 +240,214 @@ function fakeAlpaca(barsBySym, getNow) {
   assert.ok(posts.slice(1).every((p) => p[0] === '/issues/7/comments' && p[1].body.includes('@a')));
   console.log('✓ alerts retry and never repeat');
 }
+
+// ---------- 6. v2 rules: config, Bollinger, same-day zones, first tap, trend ----------
+{
+  assert.equal(cfg.minScore, 5, 'v2 minScore 5');
+  assert.equal(cfg.noEntriesBefore, '10:30', 'v2 no entries before 10:30 ET');
+  assert.equal(cfg.maxTradesPerDay, 3); assert.equal(cfg.dailyLossLimit, 100);
+  assert.equal(cfg.maxRiskPerTradePct, 0.4, 'budget stays 40%');
+  const old = cfgForRules(cfg, 'old');
+  assert.equal(old.minScore, 4); assert.equal(old.noEntriesBefore, '9:45');
+
+  const day1 = '2026-12-14T'; const day2 = '2026-12-15T';
+  const b = (t, o, h, l, c) => ({ t, o, h, l, c, v: 1000 });
+  // FVG spanning the overnight gap: old rules see it, v2 does not.
+  const gapBars = [
+    b(day1 + '20:50:00Z', 100, 100.5, 99.5, 100),
+    b(day1 + '20:55:00Z', 100, 100.2, 99.4, 99.6),
+    b(day2 + '14:30:00Z', 101, 102.2, 100.8, 102),
+  ];
+  assert.ok(findFVGs(gapBars).length >= 1, 'old rules: overnight FVG counts');
+  assert.equal(findFVGs(gapBars, { sameDayOnly: true }).length, 0, 'v2: overnight FVG rejected');
+  assert.equal(findOrderBlocks(gapBars, undefined, { sameDayOnly: true }).length, 0, 'v2: no OB from overnight gap');
+  // Breaker formed by a later day's close-through: old yes, v2 no.
+  const obBars = [
+    b(day1 + '15:00:00Z', 100, 100.5, 99.5, 100),
+    b(day1 + '15:05:00Z', 100, 100.2, 99.4, 99.6),
+    b(day1 + '15:10:00Z', 99.7, 101.5, 99.7, 101.4),
+    b(day1 + '15:15:00Z', 101.4, 102.2, 100.8, 102),
+    b(day2 + '14:30:00Z', 102, 102, 99, 99.2),
+  ];
+  const obsOld = findOrderBlocks(obBars);
+  assert.ok(findBreakers(obBars, obsOld).some((x) => x.dir === 'bear'), 'old: next-day breaker');
+  const obsNew = findOrderBlocks(obBars, undefined, { sameDayOnly: true });
+  assert.equal(findBreakers(obBars, obsNew, { sameDayOnly: true }).length, 0, 'v2: next-day breaker rejected');
+
+  // First tap only.
+  const zone = { kind: 'FVG', dir: 'bull', top: 101, bottom: 100, formedAt: 0 };
+  const tapBars = [b(day1+'15:00:00Z',102,103,101.5,102), b(day1+'15:05:00Z',102,102,100.5,101.5), b(day1+'15:10:00Z',101.5,102,100.5,101.8)];
+  assert.equal(tappedBefore(zone, tapBars, 2), true, 'zone already tapped');
+  assert.equal(tappedBefore(zone, tapBars, 1), false, 'first tap not yet used');
+
+  // Bollinger bounce must close back above the lower band (mirror: upper).
+  // Flat tape -> tiny bands; final candle dips below lower band.
+  const flat = [];
+  for (let i = 0; i < 40; i++) flat.push(b(new Date(Date.UTC(2026,11,14,14,30)+i*300000).toISOString(), 100, 100.1, 99.9, 100));
+  const closesBelow = [...flat, b(new Date(Date.UTC(2026,11,14,14,30)+40*300000).toISOString(), 99.5, 99.6, 98.5, 98.6)];
+  const closesBack = [...flat, b(new Date(Date.UTC(2026,11,14,14,30)+40*300000).toISOString(), 99.5, 100.2, 98.5, 100.1)];
+  const bbReason = (scan) => scan.bull.reasons.some((r) => r.includes('Bounced off lower'));
+  assert.equal(bbReason(analyze('SPY', closesBelow, cfg)), false, 'v2: close below band = no bounce point');
+  assert.equal(bbReason(analyze('SPY', closesBelow, old)), true, 'old: touch alone counted');
+  assert.equal(bbReason(analyze('SPY', closesBack, cfg)), true, 'v2: touch + close back above counts');
+  const bearBelow = [...flat, b(new Date(Date.UTC(2026,11,14,14,30)+40*300000).toISOString(), 100.5, 101.5, 99.8, 99.9)];
+  const bearAbove = [...flat, b(new Date(Date.UTC(2026,11,14,14,30)+40*300000).toISOString(), 100.5, 101.5, 100.4, 101.4)];
+  const rej = (scan) => scan.bear.reasons.some((r) => r.includes('Rejected upper'));
+  assert.equal(rej(analyze('SPY', bearBelow, cfg)), true, 'v2: rejection closes back below upper');
+  assert.equal(rej(analyze('SPY', bearAbove, cfg)), false, 'v2: close above upper = no rejection point');
+
+  // Trend check: rising tape passes for calls, falling tape fails.
+  const tape = (drift) => Array.from({ length: 40 }, (_, i) => {
+    const c = 100 + drift * i;
+    return b(new Date(Date.UTC(2026,11,14,14,30)+i*300000).toISOString(), c, c + 0.1, c - 0.1, c);
+  });
+  assert.equal(analyze('SPY', tape(0.2), cfg).bull.trendOk, true, 'rising 20-bar avg: calls allowed');
+  assert.equal(analyze('SPY', tape(-0.2), cfg).bull.trendOk, false, 'falling avg: calls blocked');
+  assert.equal(analyze('SPY', tape(-0.2), cfg).bear.trendOk, true, 'falling avg: puts allowed');
+  assert.equal(analyze('SPY', tape(-0.2), old).bull.trendOk, true, 'old rules: no trend check');
+  console.log('✓ v2 config / Bollinger / same-day zones / first tap / trend');
+}
+
+// ---------- 7. v2 contract selection: 3-7 DTE, delta floor, 1-2 DTE fallback ----------
+{
+  const mkApi = (list) => ({
+    optionContracts: async () => list.map((c) => ({ symbol: c.symbol, strike_price: '600', expiration_date: c.exp })),
+    optionSnapshots: async (syms) => Object.fromEntries(list.filter((c) => syms.includes(c.symbol))
+      .map((c) => [c.symbol, { latestQuote: { bp: c.ask - 0.02, ap: c.ask }, greeks: { delta: c.delta } }])),
+  });
+  const scan = { symbol: 'SPY', price: 600 };
+  // 1-DTE cheap contract exists, but a 4-DTE one fits: prefer 3-7.
+  let api = mkApi([
+    { symbol: 'A', exp: '2026-12-15', ask: 1.0, delta: 0.4 },
+    { symbol: 'B', exp: '2026-12-18', ask: 1.5, delta: 0.4 },
+    { symbol: 'C', exp: '2026-12-18', ask: 1.2, delta: 0.2 },
+  ]);
+  let r = await selectContract(api, scan, 'call', 200, '2026-12-14', cfg);
+  assert.equal(r.pick.symbol, 'B', 'prefers 3-7 DTE, delta >= 0.30');
+  assert.equal(r.fallback, false);
+  // 3-7 DTE too pricey for budget -> 1-2 DTE fallback, flagged.
+  api = mkApi([
+    { symbol: 'A', exp: '2026-12-15', ask: 1.0, delta: 0.4 },
+    { symbol: 'B', exp: '2026-12-18', ask: 3.0, delta: 0.4 },
+  ]);
+  r = await selectContract(api, scan, 'call', 200, '2026-12-14', cfg);
+  assert.equal(r.pick.symbol, 'A'); assert.equal(r.fallback, true, 'fallback flagged for journal');
+  // Nothing with delta >= 0.30 fits -> skip, budget never raised.
+  api = mkApi([{ symbol: 'C', exp: '2026-12-18', ask: 1.2, delta: 0.2 }]);
+  r = await selectContract(api, scan, 'call', 200, '2026-12-14', cfg);
+  assert.equal(r.pick, null, 'delta floor blocks trade');
+  // Old rules take nearest expiry, no delta floor.
+  r = await selectContract(mkApi([
+    { symbol: 'A', exp: '2026-12-15', ask: 1.0, delta: 0.2 },
+    { symbol: 'B', exp: '2026-12-18', ask: 1.5, delta: 0.4 },
+  ]), scan, 'call', 200, '2026-12-14', cfgForRules(cfg, 'old'));
+  assert.equal(r.pick.symbol, 'A', 'old rules: nearest expiry');
+  console.log('✓ v2 contract selection / delta floor / fallback');
+}
+
+// ---------- 8. 30-second monitor + never two sell orders ----------
+{
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'chris-mon-'));
+  const state = { name: 'Chris', startingCash: 500, cash: 400, day: { date: '2026-12-14', trades: 1, pnl: 0 },
+    journal: [], equityHistory: [], scans: [],
+    position: { id: '2026-12-14-1', underlying: 'SPY', side: 'call', contract: 'SPY261218C00600000',
+      strike: 600, expiration: '2026-12-18', qty: 1, entryTime: '2026-12-14T16:00:00Z',
+      entryPrice: 1.0, lastMid: 1.0, entryReasons: [], version: 'v2' } };
+  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify(state));
+  fs.writeFileSync(path.join(dir, 'trades.json'), '[]');
+  fs.writeFileSync(path.join(dir, 'skips.json'), '[]');
+  let sells = 0;
+  const api = {
+    clock: async () => ({ is_open: true, next_close: '2026-12-14T21:00:00Z' }),
+    optionSnapshots: async () => ({ SPY261218C00600000: { latestQuote: { bp: 0.6, ap: 0.64 } } }),
+    placeOrder: async (body) => { sells++; assert.equal(body.client_order_id, 'chris-sell-2026-12-14-1');
+      return { id: 'sell1', status: 'filled', filled_qty: '1', filled_avg_price: '0.62' }; },
+    getOrder: async () => ({ id: 'sell1', status: 'filled', filled_qty: '1', filled_avg_price: '0.62' }),
+    cancelOrder: async () => null,
+  };
+  const now = new Date('2026-12-14T17:00:30Z'); // 12:00:30 ET, between 5-min beats
+  const m1 = await monitorPosition({ api, now, dataDir: dir, sleep: async () => {}, cfg });
+  assert.equal(m1.closed, true, '30s check stops out between candles');
+  assert.equal(sells, 1);
+  const m2 = await monitorPosition({ api, now, dataDir: dir, sleep: async () => {}, cfg });
+  assert.equal(sells, 1, 'second check sends no second sell');
+  // Even a direct duplicate close attempt on a pending sell sends nothing.
+  const st2 = JSON.parse(fs.readFileSync(path.join(dir, 'state.json')));
+  assert.equal(st2.position, null);
+  const trades = JSON.parse(fs.readFileSync(path.join(dir, 'trades.json')));
+  assert.equal(trades.length, 1); assert.equal(trades[0].version, 'v2', 'new trades tagged v2');
+  assert.ok(trades[0].exitReason.includes('Stop loss'));
+  // VWAP exit does not fire on a price-only check (scan=null).
+  assert.equal(exitCheck({ side: 'call', entryPrice: 1 }, 0.9, null, 720,
+    { ...cfg, flattenAtMinutes: 945 }), null, 'no VWAP exit without a candle');
+  console.log('✓ 30-second monitor / duplicate-sell guard');
+}
+
+// ---------- 9. shadow skip log: dedupe, ask-in bid-out, same exits ----------
+{
+  const skips = [];
+  const entry = { key: 'k1', id: 'skip-1', t: '2026-12-14T16:00:00Z', symbol: 'SPY', side: 'call',
+    reason: 'v2: score 4 below minScore 5', score: 4, reasons: [],
+    contract: { symbol: 'SPY261218C00600000', strike: 600, expiration: '2026-12-18', ask: 1.0, bid: 0.96 },
+    qty: 1, status: 'open', lastBid: 0.96 };
+  assert.equal(addSkip(skips, entry), true);
+  assert.equal(addSkip(skips, { ...entry }), false, 'same setup never logged twice');
+  const closed = trackSkips(skips, { SPY261218C00600000: { bid: 1.6, ask: 1.64 } }, null,
+    new Date('2026-12-14T17:00:00Z'), 720, { ...cfg, flattenAtMinutes: 945 });
+  assert.equal(closed.length, 1, 'shadow take-profit fires');
+  assert.equal(skips[0].exitPrice, 1.6, 'shadow exit at bid');
+  assert.ok(Math.abs(skips[0].pnl - 60) < 1e-9, 'shadow P&L from ask entry');
+  assert.ok(Math.abs(skipSummary(skips).totalPnl - 60) < 1e-9);
+  console.log('✓ shadow skip log');
+}
+
+
+// ---------- 10. backtest: metrics, no lookahead, labelled estimates ----------
+{
+  const m = metrics([
+    { pnl: 50, exitTime: '2026-01-01' }, { pnl: -30, exitTime: '2026-01-02' },
+    { pnl: -40, exitTime: '2026-01-03' }, { pnl: 20, exitTime: '2026-01-04' },
+  ], 500);
+  assert.equal(m.trades, 4); assert.equal(m.winRate, 0.5);
+  assert.equal(m.avgWin, 35); assert.equal(m.avgLoss, -35);
+  assert.equal(m.totalPnl, 0); assert.equal(m.worstDrawdown, 70);
+
+  const q = estimatedQuote(2);
+  assert.ok(q.bid < 2 && q.ask > 2, 'bid/ask costs charged around mid');
+  assert.ok(bsPrice({ S: 600, K: 600, T: 5 / 365, iv: 0.18, type: 'call' }).delta > 0.3);
+
+  // Contract choice respects v2 expiry preference + delta floor in backtest too.
+  const pick = chooseContract({ symbol: 'SPY', side: 'call', spot: 600, date: '2026-12-14',
+    budget: 400, cfg, iv: 0.18 });
+  assert.ok(pick && pick.dte >= 3 && pick.dte <= 7 && Math.abs(pick.delta) >= 0.3 && !pick.fallback, 'backtest contract rules');
+  const fb = chooseContract({ symbol: 'SPY', side: 'call', spot: 600, date: '2026-12-14',
+    budget: 200, cfg, iv: 0.18 });
+  assert.ok(fb && fb.fallback && fb.dte <= 2 && Math.abs(fb.delta) >= 0.3, 'backtest fallback when 3-7 DTE busts budget');
+
+  const bars = { SPY: makeDays(42, 20, 0.02), QQQ: makeDays(43, 20, -0.01), IWM: makeDays(44, 20, 0) };
+  const result = await runBacktest({ barsBySym: bars, cfg });
+  for (const which of ['old', 'new']) {
+    assert.ok(result[which].all.trades >= 0);
+    assert.ok(result[which].recent2Months.trades <= result[which].all.trades);
+    for (const t of result[which].trades) {
+      assert.ok(t.exitTime > t.entryTime, 'exits after entries');
+      assert.ok(t.priceSource.includes('ESTIMATE'), 'estimate prices labelled');
+    }
+  }
+  const report = formatReport(result, 'ESTIMATE (Black-Scholes)');
+  assert.ok(report.includes('ESTIMATE') && report.includes('most recent 2 months')
+    && report.includes('worst drawdown') && report.includes('win rate'));
+
+  // No lookahead: truncating the future cannot change earlier trades.
+  const cutoff = bars.SPY[12 * 78].t;
+  const trunc = Object.fromEntries(Object.entries(bars).map(([s, b]) =>
+    [s, b.filter((x) => x.t <= cutoff)]));
+  const full = await simulate(bars, cfgForRules(cfg, 'new'));
+  const part = await simulate(trunc, cfgForRules(cfg, 'new'));
+  const earlyFull = full.trades.filter((t) => t.exitTime <= cutoff);
+  assert.deepEqual(part.trades.map((t) => [t.id, t.pnl]), earlyFull.map((t) => [t.id, t.pnl]),
+    'future bars do not change past trades');
+  console.log(`✓ backtest (old ${result.old.all.trades} trades $${result.old.all.totalPnl.toFixed(2)} vs new ${result.new.all.trades} trades $${result.new.all.totalPnl.toFixed(2)}, ESTIMATE prices)`);
+}
+
 console.log('All tests passed.');

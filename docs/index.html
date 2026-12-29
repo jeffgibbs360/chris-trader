@@ -100,6 +100,11 @@
   </section>
 
   <section class="card">
+    <h2>Taken vs skipped (v2 shadow log)</h2>
+    <div id="skips"><div class="empty">No skipped setups logged yet. Setups that pass the old rules but are blocked by a v2 rule, a limit, or an open position get tracked here on paper only — no orders.</div></div>
+  </section>
+
+  <section class="card">
     <h2>Trade log</h2>
     <div id="trades"><div class="empty">No closed trades yet.</div></div>
   </section>
@@ -123,13 +128,13 @@ async function load() {
   const repo = params.has('demo') || !location.hostname.endsWith('.github.io') ? null
     : `https://raw.githubusercontent.com/${location.hostname.split('.')[0]}/${location.pathname.split('/')[1]}/main/docs/data/`;
   const raw = (f) => (repo ? fetch(repo + f + bust).then((r) => (r.ok ? r.json() : null)).catch(() => null) : null);
-  const [s1, t1, s2, t2] = await Promise.all([get('state.json'), get('trades.json'), raw('state.json'), raw('trades.json')]);
+  const [s1, t1, s2, t2, k1, k2] = await Promise.all([get('state.json'), get('trades.json'), raw('state.json'), raw('trades.json'), get('skips.json'), raw('skips.json')]);
   const at = (s) => (s?.lastRun ? new Date(s.lastRun.t).getTime() : 0);
   const useRaw = s2 && at(s2) >= at(s1);
-  render(useRaw ? s2 : s1, (useRaw ? t2 : t1) || []);
+  render(useRaw ? s2 : s1, (useRaw ? t2 : t1) || [], (useRaw ? k2 : k1) || []);
 }
 
-function render(s, trades) {
+function render(s, trades, skips = []) {
   if (params.has('demo')) $('mode').textContent = 'DEMO DATA';
   if (!s) { $('status').textContent = "Hasn't run yet — first heartbeat at market open."; $('equity').textContent = '$500.00'; return; }
 
@@ -202,6 +207,26 @@ function render(s, trades) {
         <div class="muted" style="margin-top:6px">${t.qty}× ${esc(t.contract)} · in $${t.entryPrice.toFixed(2)} → out $${t.exitPrice.toFixed(2)} (${t.pnlPct.toFixed(0)}%) · score ${t.entryScore}</div>
         <ul class="reasons">${t.entryReasons.map((r) => `<li>${esc(r)}</li>`).join('')}<li><b>Exit:</b> ${esc(t.exitReason)}</li></ul>
       </details>`).join('');
+  }
+  if (skips.length) {
+    const closed = skips.filter((x) => x.status === 'closed' && x.pnl != null);
+    const skipPnl = closed.reduce((a, x) => a + x.pnl, 0);
+    const takenPnl = trades.reduce((a, t) => a + t.pnl, 0);
+    const skipWins = closed.filter((x) => x.pnl > 0).length;
+    $('skips').innerHTML = `
+      <div class="stats">
+        <div class="stat"><b>${trades.length}</b><span>Taken trades</span></div>
+        <div class="stat"><b class="${cls(takenPnl)}">${money(takenPnl, true)}</b><span>Taken P&amp;L</span></div>
+        <div class="stat"><b>${closed.length}/${skips.length}</b><span>Skipped closed / logged</span></div>
+        <div class="stat"><b class="${cls(skipPnl)}">${money(skipPnl, true)}</b><span>Skipped P&amp;L (shadow)</span></div>
+      </div>
+      <div class="muted" style="margin-top:8px">Skipped win rate ${closed.length ? Math.round((skipWins / closed.length) * 100) + '%' : '—'} · shadow fills enter at ask, exit at bid · no orders placed</div>
+      ${skips.slice(0, 20).map((x) => `
+      <details class="trade"><summary>
+        <span><span class="tag ${x.side}">${x.side.toUpperCase()}</span>${esc(x.symbol)}${x.contract ? ' $' + x.contract.strike : ''} <span class="muted">${when(x.t)} · ${esc(x.status)}</span></span>
+        <b class="${cls(x.pnl || 0)}">${x.pnl != null ? money(x.pnl, true) : '—'}</b></summary>
+        <div class="muted" style="margin-top:6px">Blocked: ${esc(x.reason)}${x.contract ? ` · would have bought ${x.qty}× ${esc(x.contract.symbol)} at ask $${x.contract.ask.toFixed(2)}` : ` · no contract: ${esc(x.contractNote || '')}`}${x.exitReason ? ` · shadow exit $${x.exitPrice.toFixed(2)} (${esc(x.exitReason)})` : ''}</div>
+      </details>`).join('')}`;
   }
   $('updated').textContent = s.lastRun ? `Last heartbeat ${new Date(s.lastRun.t).toLocaleString()}` : '';
 }
