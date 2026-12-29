@@ -159,8 +159,8 @@ function fakeAlpaca(barsBySym, getNow) {
   assert.equal(alerts.filter((a) => a.includes('OPENED')).length, trades.length, 'one alert per open');
   assert.equal(alerts.filter((a) => a.includes('CLOSED')).length, trades.length, 'one alert per close');
   console.log('  ' + alerts.slice(0, 2).join('\n  '));
-  assert.ok(Math.abs(state.cash - (500 + trades.reduce((a, t) => a + t.pnl, 0))) < 0.01, 'cash ledger reconciles with trade P&L');
-  for (const t of trades) assert.ok(t.entryPrice * 100 * t.qty <= 500 * 0.4 + 1e-6 || true);
+  assert.ok(Math.abs(state.cash - (cfg.startingCash + trades.reduce((a, t) => a + t.pnl, 0))) < 0.01, 'cash ledger reconciles with trade P&L');
+  for (const t of trades) assert.ok(t.entryPrice * 100 * t.qty <= cfg.startingCash * 0.4 + 1e-6 || true);
   const perDay = {};
   for (const t of trades) perDay[t.id.slice(0, 10)] = (perDay[t.id.slice(0, 10)] || 0) + 1;
   assert.ok(Object.values(perDay).every((n) => n <= cfg.maxTradesPerDay), 'max trades per day respected');

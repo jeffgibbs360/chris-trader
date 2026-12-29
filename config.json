@@ -5,7 +5,7 @@
     "QQQ",
     "IWM"
   ],
-  "startingCash": 500,
+  "startingCash": 1000,
   "maxRiskPerTradePct": 0.4,
   "maxTradesPerDay": 3,
   "dailyLossLimit": 100,

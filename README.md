@@ -1,6 +1,6 @@
 # Chris — AI Options Paper Trader
 
-Chris is an AI trading agent that paper trades SPY, QQQ and IWM options with a simulated **$500** account. Every 5 minutes during market hours he reads the chart, looks for setups, and explains every trade in plain English on his dashboard.
+Chris is an AI trading agent that paper trades SPY, QQQ and IWM options with a simulated **$1,000** account. Every 5 minutes during market hours he reads the chart, looks for setups, and explains every trade in plain English on his dashboard.
 
 > **Paper trading only.** Chris is hard-wired to Alpaca's *paper* API. No real money is ever involved.
 
@@ -39,7 +39,7 @@ You can change any of these in `config.json`.
 
 ## Setup (about 15 minutes, all from your phone)
 
-1. **Alpaca paper account.** Sign up free at alpaca.markets. In the dashboard, switch to **Paper Trading**, then open **API Keys → Generate**. Copy the Key ID and Secret. (Your Alpaca paper account shows $100k. Ignore it, because Chris keeps his own $500 ledger.)
+1. **Alpaca paper account.** Sign up free at alpaca.markets. In the dashboard, switch to **Paper Trading**, then open **API Keys → Generate**. Copy the Key ID and Secret. (Your Alpaca paper account shows $100k. Ignore it, because Chris keeps his own $1,000 ledger.)
 2. **GitHub repo.** Create a new repo named `chris-trader` and upload every file from this folder, keeping the folders (`src/`, `docs/`, `.github/workflows/`, `test/`).
 3. **Secrets.** In the repo, go to **Settings → Secrets and variables → Actions → New repository secret** and add:
    - `ALPACA_KEY_ID`

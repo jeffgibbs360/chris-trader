@@ -109,7 +109,7 @@
     <div id="trades"><div class="empty">No closed trades yet.</div></div>
   </section>
 
-  <footer>Paper trading only · simulated $500 account · not financial advice<br><span id="updated"></span></footer>
+  <footer>Paper trading only · simulated $1,000 account · not financial advice<br><span id="updated"></span></footer>
 </main>
 
 <script>
@@ -136,7 +136,7 @@ async function load() {
 
 function render(s, trades, skips = []) {
   if (params.has('demo')) $('mode').textContent = 'DEMO DATA';
-  if (!s) { $('status').textContent = "Hasn't run yet — first heartbeat at market open."; $('equity').textContent = '$500.00'; return; }
+  if (!s) { $('status').textContent = "Hasn't run yet — first heartbeat at market open."; $('equity').textContent = '$1,000.00'; return; }
 
   const eq = s.lastRun?.equity ?? s.cash;
   const total = eq - s.startingCash;

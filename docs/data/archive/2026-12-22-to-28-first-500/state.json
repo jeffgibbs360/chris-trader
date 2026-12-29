@@ -1,0 +1,1607 @@
+{
+  "name": "Chris",
+  "startingCash": 500,
+  "cash": 354,
+  "position": null,
+  "day": {
+    "date": "2026-12-28",
+    "trades": 3,
+    "pnl": 3.000000000000007
+  },
+  "equityHistory": [
+    {
+      "t": "2026-12-22T14:30:15.232Z",
+      "equity": 500
+    },
+    {
+      "t": "2026-12-22T14:35:15.223Z",
+      "equity": 500
+    },
+    {
+      "t": "2026-12-22T14:40:15.226Z",
+      "equity": 500
+    },
+    {
+      "t": "2026-12-22T14:45:15.220Z",
+      "equity": 500
+    },
+    {
+      "t": "2026-12-22T14:50:15.256Z",
+      "equity": 480.5
+    },
+    {
+      "t": "2026-12-22T14:55:15.216Z",
+      "equity": 464
+    },
+    {
+      "t": "2026-12-22T15:00:15.224Z",
+      "equity": 464
+    },
+    {
+      "t": "2026-12-22T15:05:15.377Z",
+      "equity": 464
+    },
+    {
+      "t": "2026-12-22T15:10:15.191Z",
+      "equity": 433
+    },
+    {
+      "t": "2026-12-22T15:15:15.221Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-22T15:20:15.235Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-22T15:25:15.249Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-22T15:30:15.224Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-22T15:35:15.232Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-22T15:40:15.227Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-22T15:45:15.233Z",
+      "equity": 389
+    },
+    {
+      "t": "2026-12-22T15:50:15.232Z",
+      "equity": 401
+    },
+    {
+      "t": "2026-12-22T15:55:15.172Z",
+      "equity": 383.5
+    },
+    {
+      "t": "2026-12-22T16:00:15.207Z",
+      "equity": 372
+    },
+    {
+      "t": "2026-12-22T16:05:15.193Z",
+      "equity": 383.5
+    },
+    {
+      "t": "2026-12-22T16:10:15.246Z",
+      "equity": 362.5
+    },
+    {
+      "t": "2026-12-22T16:15:15.168Z",
+      "equity": 358.5
+    },
+    {
+      "t": "2026-12-22T16:20:15.219Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:20:51.980Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:25:15.143Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:25:57.088Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:30:15.460Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:35:15.310Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:40:15.322Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:45:15.351Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:50:15.528Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T16:55:15.318Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:00:15.297Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:05:15.445Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:10:15.309Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:15:15.274Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:20:15.307Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:25:15.303Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:30:15.319Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:35:15.477Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:40:15.368Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:45:15.313Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:50:15.296Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T17:55:15.310Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:00:15.278Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:05:15.244Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:10:15.263Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:15:15.349Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:20:15.255Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:25:15.599Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:30:15.302Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:35:15.297Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:40:15.242Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:45:15.309Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:50:15.258Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T18:55:15.616Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:00:15.317Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:05:15.291Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:10:15.767Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:15:15.312Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:20:15.316Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:25:15.307Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:30:15.303Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:35:15.297Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:40:15.294Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:45:15.339Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:50:15.307Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T19:55:15.315Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:00:15.215Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:05:15.366Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:10:15.687Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:15:15.652Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:20:15.313Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:25:15.309Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:30:15.240Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:35:15.308Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:40:15.275Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:45:15.310Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:50:15.238Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-22T20:55:15.310Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T14:30:15.134Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T14:35:15.162Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T14:40:15.147Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T14:45:15.079Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T14:50:15.112Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T14:55:15.148Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T15:00:15.098Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T15:05:15.141Z",
+      "equity": 345
+    },
+    {
+      "t": "2026-12-23T15:10:15.078Z",
+      "equity": 344.5
+    },
+    {
+      "t": "2026-12-23T15:15:15.157Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-23T15:20:15.152Z",
+      "equity": 372
+    },
+    {
+      "t": "2026-12-23T15:25:15.051Z",
+      "equity": 377
+    },
+    {
+      "t": "2026-12-23T15:30:15.137Z",
+      "equity": 358.5
+    },
+    {
+      "t": "2026-12-23T15:35:15.132Z",
+      "equity": 355
+    },
+    {
+      "t": "2026-12-23T15:40:15.143Z",
+      "equity": 376
+    },
+    {
+      "t": "2026-12-23T15:45:15.108Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-23T15:50:15.069Z",
+      "equity": 347.5
+    },
+    {
+      "t": "2026-12-23T15:55:15.094Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-23T16:00:15.424Z",
+      "equity": 362
+    },
+    {
+      "t": "2026-12-23T16:05:15.390Z",
+      "equity": 359
+    },
+    {
+      "t": "2026-12-23T16:10:15.174Z",
+      "equity": 357
+    },
+    {
+      "t": "2026-12-23T16:15:15.101Z",
+      "equity": 358.5
+    },
+    {
+      "t": "2026-12-23T16:20:15.133Z",
+      "equity": 349
+    },
+    {
+      "t": "2026-12-23T16:25:15.074Z",
+      "equity": 339
+    },
+    {
+      "t": "2026-12-23T16:30:15.295Z",
+      "equity": 345.5
+    },
+    {
+      "t": "2026-12-23T16:35:15.139Z",
+      "equity": 329.5
+    },
+    {
+      "t": "2026-12-23T16:40:15.133Z",
+      "equity": 336.5
+    },
+    {
+      "t": "2026-12-23T16:45:15.054Z",
+      "equity": 333.5
+    },
+    {
+      "t": "2026-12-23T16:50:15.196Z",
+      "equity": 326.5
+    },
+    {
+      "t": "2026-12-23T16:55:15.116Z",
+      "equity": 342.5
+    },
+    {
+      "t": "2026-12-23T17:00:15.158Z",
+      "equity": 344.5
+    },
+    {
+      "t": "2026-12-23T17:05:15.153Z",
+      "equity": 332.5
+    },
+    {
+      "t": "2026-12-23T17:10:15.138Z",
+      "equity": 347
+    },
+    {
+      "t": "2026-12-23T17:15:15.155Z",
+      "equity": 339.5
+    },
+    {
+      "t": "2026-12-23T17:20:15.156Z",
+      "equity": 331.5
+    },
+    {
+      "t": "2026-12-23T17:25:15.147Z",
+      "equity": 331.5
+    },
+    {
+      "t": "2026-12-23T17:30:15.158Z",
+      "equity": 329.5
+    },
+    {
+      "t": "2026-12-23T17:35:15.150Z",
+      "equity": 328.5
+    },
+    {
+      "t": "2026-12-23T17:40:15.052Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-23T17:45:15.120Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-23T17:50:15.143Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-23T17:55:15.152Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-23T18:00:15.143Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-23T18:05:15.478Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-23T18:10:15.119Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-23T18:15:15.045Z",
+      "equity": 324.5
+    },
+    {
+      "t": "2026-12-23T18:20:15.146Z",
+      "equity": 331.5
+    },
+    {
+      "t": "2026-12-23T18:25:15.152Z",
+      "equity": 332.5
+    },
+    {
+      "t": "2026-12-23T18:30:15.177Z",
+      "equity": 341.5
+    },
+    {
+      "t": "2026-12-23T18:35:15.148Z",
+      "equity": 344.5
+    },
+    {
+      "t": "2026-12-23T18:40:15.083Z",
+      "equity": 346
+    },
+    {
+      "t": "2026-12-23T18:45:15.137Z",
+      "equity": 346
+    },
+    {
+      "t": "2026-12-23T18:50:15.059Z",
+      "equity": 346
+    },
+    {
+      "t": "2026-12-23T18:55:15.079Z",
+      "equity": 346
+    },
+    {
+      "t": "2026-12-23T19:00:15.302Z",
+      "equity": 346
+    },
+    {
+      "t": "2026-12-23T19:05:15.110Z",
+      "equity": 332.5
+    },
+    {
+      "t": "2026-12-23T19:10:15.135Z",
+      "equity": 327.5
+    },
+    {
+      "t": "2026-12-23T19:15:15.144Z",
+      "equity": 328.5
+    },
+    {
+      "t": "2026-12-23T19:15:43.950Z",
+      "equity": 323.5
+    },
+    {
+      "t": "2026-12-23T19:20:15.304Z",
+      "equity": 315.5
+    },
+    {
+      "t": "2026-12-23T19:25:15.286Z",
+      "equity": 313.5
+    },
+    {
+      "t": "2026-12-23T19:30:15.319Z",
+      "equity": 329
+    },
+    {
+      "t": "2026-12-23T19:35:15.276Z",
+      "equity": 342.5
+    },
+    {
+      "t": "2026-12-23T19:40:15.291Z",
+      "equity": 342.5
+    },
+    {
+      "t": "2026-12-23T19:45:15.300Z",
+      "equity": 331.5
+    },
+    {
+      "t": "2026-12-23T19:50:15.278Z",
+      "equity": 329.5
+    },
+    {
+      "t": "2026-12-23T19:55:15.288Z",
+      "equity": 331.5
+    },
+    {
+      "t": "2026-12-23T20:00:15.291Z",
+      "equity": 329
+    },
+    {
+      "t": "2026-12-23T20:05:15.255Z",
+      "equity": 335.5
+    },
+    {
+      "t": "2026-12-23T20:10:15.287Z",
+      "equity": 336.5
+    },
+    {
+      "t": "2026-12-23T20:15:15.287Z",
+      "equity": 350.5
+    },
+    {
+      "t": "2026-12-23T20:20:15.301Z",
+      "equity": 347.5
+    },
+    {
+      "t": "2026-12-23T20:25:15.287Z",
+      "equity": 346.5
+    },
+    {
+      "t": "2026-12-23T20:30:15.240Z",
+      "equity": 337.5
+    },
+    {
+      "t": "2026-12-23T20:35:15.294Z",
+      "equity": 343.5
+    },
+    {
+      "t": "2026-12-23T20:40:15.280Z",
+      "equity": 361.5
+    },
+    {
+      "t": "2026-12-23T20:45:15.326Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-23T20:50:15.293Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-23T20:55:15.310Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T14:30:15.636Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T14:35:15.305Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T14:40:15.758Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T14:45:15.313Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T14:50:15.317Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T14:55:15.485Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T15:00:15.294Z",
+      "equity": 367
+    },
+    {
+      "t": "2026-12-24T15:05:15.361Z",
+      "equity": 401
+    },
+    {
+      "t": "2026-12-24T15:10:15.261Z",
+      "equity": 395
+    },
+    {
+      "t": "2026-12-24T15:15:15.261Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-24T15:20:15.336Z",
+      "equity": 404
+    },
+    {
+      "t": "2026-12-24T15:25:15.304Z",
+      "equity": 409
+    },
+    {
+      "t": "2026-12-24T15:30:15.843Z",
+      "equity": 405
+    },
+    {
+      "t": "2026-12-24T15:35:15.293Z",
+      "equity": 423.5
+    },
+    {
+      "t": "2026-12-24T15:40:15.313Z",
+      "equity": 395
+    },
+    {
+      "t": "2026-12-24T15:45:15.239Z",
+      "equity": 408
+    },
+    {
+      "t": "2026-12-24T15:50:15.305Z",
+      "equity": 400.5
+    },
+    {
+      "t": "2026-12-24T15:55:15.312Z",
+      "equity": 402.5
+    },
+    {
+      "t": "2026-12-24T16:00:15.305Z",
+      "equity": 410.5
+    },
+    {
+      "t": "2026-12-24T16:05:15.303Z",
+      "equity": 399.5
+    },
+    {
+      "t": "2026-12-24T16:10:15.597Z",
+      "equity": 396
+    },
+    {
+      "t": "2026-12-24T16:15:15.259Z",
+      "equity": 418
+    },
+    {
+      "t": "2026-12-24T16:20:15.443Z",
+      "equity": 415.5
+    },
+    {
+      "t": "2026-12-24T16:25:15.266Z",
+      "equity": 414.5
+    },
+    {
+      "t": "2026-12-24T16:30:15.499Z",
+      "equity": 412.5
+    },
+    {
+      "t": "2026-12-24T16:35:15.227Z",
+      "equity": 411.5
+    },
+    {
+      "t": "2026-12-24T16:40:15.227Z",
+      "equity": 376.5
+    },
+    {
+      "t": "2026-12-24T16:45:15.307Z",
+      "equity": 364
+    },
+    {
+      "t": "2026-12-24T16:50:15.236Z",
+      "equity": 364
+    },
+    {
+      "t": "2026-12-24T16:55:15.311Z",
+      "equity": 376
+    },
+    {
+      "t": "2026-12-24T17:00:15.315Z",
+      "equity": 380.5
+    },
+    {
+      "t": "2026-12-24T17:05:15.317Z",
+      "equity": 406
+    },
+    {
+      "t": "2026-12-24T17:10:15.267Z",
+      "equity": 410
+    },
+    {
+      "t": "2026-12-24T17:15:15.567Z",
+      "equity": 387
+    },
+    {
+      "t": "2026-12-24T17:20:15.310Z",
+      "equity": 400.5
+    },
+    {
+      "t": "2026-12-24T17:25:15.312Z",
+      "equity": 391
+    },
+    {
+      "t": "2026-12-24T17:30:15.258Z",
+      "equity": 397.5
+    },
+    {
+      "t": "2026-12-24T17:35:15.229Z",
+      "equity": 372
+    },
+    {
+      "t": "2026-12-24T17:40:15.663Z",
+      "equity": 357.5
+    },
+    {
+      "t": "2026-12-24T17:45:15.318Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-24T17:50:15.310Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-24T17:55:15.231Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-28T14:30:15.110Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-28T14:35:15.182Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-28T14:40:15.132Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-28T14:45:15.144Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-28T14:50:15.059Z",
+      "equity": 351
+    },
+    {
+      "t": "2026-12-28T14:55:15.104Z",
+      "equity": 340
+    },
+    {
+      "t": "2026-12-28T15:00:15.152Z",
+      "equity": 342.5
+    },
+    {
+      "t": "2026-12-28T15:05:15.229Z",
+      "equity": 341.5
+    },
+    {
+      "t": "2026-12-28T15:10:15.135Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T15:15:15.142Z",
+      "equity": 362
+    },
+    {
+      "t": "2026-12-28T15:20:15.078Z",
+      "equity": 372
+    },
+    {
+      "t": "2026-12-28T15:25:15.095Z",
+      "equity": 345.5
+    },
+    {
+      "t": "2026-12-28T15:30:15.037Z",
+      "equity": 366
+    },
+    {
+      "t": "2026-12-28T15:35:15.316Z",
+      "equity": 367.5
+    },
+    {
+      "t": "2026-12-28T15:40:15.145Z",
+      "equity": 376
+    },
+    {
+      "t": "2026-12-28T15:45:15.106Z",
+      "equity": 359.5
+    },
+    {
+      "t": "2026-12-28T15:50:15.066Z",
+      "equity": 344.5
+    },
+    {
+      "t": "2026-12-28T15:55:15.142Z",
+      "equity": 339.5
+    },
+    {
+      "t": "2026-12-28T16:00:15.042Z",
+      "equity": 335.5
+    },
+    {
+      "t": "2026-12-28T16:05:15.133Z",
+      "equity": 327
+    },
+    {
+      "t": "2026-12-28T16:10:15.144Z",
+      "equity": 327
+    },
+    {
+      "t": "2026-12-28T16:15:15.146Z",
+      "equity": 309.5
+    },
+    {
+      "t": "2026-12-28T16:20:15.135Z",
+      "equity": 314.5
+    },
+    {
+      "t": "2026-12-28T16:25:15.145Z",
+      "equity": 311.5
+    },
+    {
+      "t": "2026-12-28T16:30:15.126Z",
+      "equity": 318
+    },
+    {
+      "t": "2026-12-28T16:35:15.142Z",
+      "equity": 298
+    },
+    {
+      "t": "2026-12-28T16:40:15.139Z",
+      "equity": 295.5
+    },
+    {
+      "t": "2026-12-28T16:45:15.139Z",
+      "equity": 302.5
+    },
+    {
+      "t": "2026-12-28T16:50:15.129Z",
+      "equity": 320.5
+    },
+    {
+      "t": "2026-12-28T16:55:15.140Z",
+      "equity": 308.5
+    },
+    {
+      "t": "2026-12-28T17:00:15.121Z",
+      "equity": 321.5
+    },
+    {
+      "t": "2026-12-28T17:05:15.135Z",
+      "equity": 323.5
+    },
+    {
+      "t": "2026-12-28T17:10:15.081Z",
+      "equity": 312.5
+    },
+    {
+      "t": "2026-12-28T17:15:15.140Z",
+      "equity": 315.5
+    },
+    {
+      "t": "2026-12-28T17:20:15.117Z",
+      "equity": 319
+    },
+    {
+      "t": "2026-12-28T17:25:15.054Z",
+      "equity": 323.5
+    },
+    {
+      "t": "2026-12-28T17:30:15.134Z",
+      "equity": 307.5
+    },
+    {
+      "t": "2026-12-28T17:35:15.104Z",
+      "equity": 304.5
+    },
+    {
+      "t": "2026-12-28T17:40:15.101Z",
+      "equity": 320
+    },
+    {
+      "t": "2026-12-28T17:45:15.151Z",
+      "equity": 305.5
+    },
+    {
+      "t": "2026-12-28T17:50:15.151Z",
+      "equity": 305.5
+    },
+    {
+      "t": "2026-12-28T17:55:15.153Z",
+      "equity": 297.5
+    },
+    {
+      "t": "2026-12-28T18:00:15.137Z",
+      "equity": 303.5
+    },
+    {
+      "t": "2026-12-28T18:05:15.148Z",
+      "equity": 300.5
+    },
+    {
+      "t": "2026-12-28T18:10:15.146Z",
+      "equity": 302.5
+    },
+    {
+      "t": "2026-12-28T18:15:15.121Z",
+      "equity": 297.5
+    },
+    {
+      "t": "2026-12-28T18:20:15.086Z",
+      "equity": 302.5
+    },
+    {
+      "t": "2026-12-28T18:25:15.135Z",
+      "equity": 312.5
+    },
+    {
+      "t": "2026-12-28T18:30:15.244Z",
+      "equity": 330.5
+    },
+    {
+      "t": "2026-12-28T18:35:15.065Z",
+      "equity": 340.5
+    },
+    {
+      "t": "2026-12-28T18:40:15.142Z",
+      "equity": 341.5
+    },
+    {
+      "t": "2026-12-28T18:45:15.133Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T18:50:15.134Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T18:55:15.130Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:00:15.140Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:05:15.133Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:10:15.054Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:15:15.094Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:15:31.780Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:20:15.131Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:25:15.199Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:30:15.186Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:35:15.182Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:40:15.184Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:45:15.161Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:50:15.185Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T19:55:15.176Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:00:15.189Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:05:15.179Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:10:15.174Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:15:15.200Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:20:15.196Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:25:15.189Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:30:15.206Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:35:15.187Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:40:15.185Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:45:15.169Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:50:15.140Z",
+      "equity": 354
+    },
+    {
+      "t": "2026-12-28T20:55:15.207Z",
+      "equity": 354
+    }
+  ],
+  "journal": [
+    {
+      "t": "2026-12-28T20:55:15.207Z",
+      "msg": "Saw a SPY call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-28T20:40:15.185Z",
+      "msg": "Saw a IWM put setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-28T20:35:15.187Z",
+      "msg": "Saw a QQQ call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-28T20:30:15.206Z",
+      "msg": "Saw a IWM put setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-28T20:25:15.189Z",
+      "msg": "Saw a IWM call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-28T20:10:15.174Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T20:05:15.179Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T20:00:15.189Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:55:15.176Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:35:15.182Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:25:15.199Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:20:15.131Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:15:31.780Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:15:15.094Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:05:15.133Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T19:00:15.140Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-28T18:45:15.133Z",
+      "msg": "Closed SPY CALL 739 at $1.59 — Take profit +58%. P&L +$56.00."
+    },
+    {
+      "t": "2026-12-28T16:35:15.142Z",
+      "msg": "Bought 1× SPY 739 CALL exp 2026-12-29 at $1.03 ($103.00). Why: Tapped bullish FVG 734.37–736.31; Above VWAP 736.11; Bullish reaction candle; Reclaimed Bollinger mid 736.48; Unfilled gap above, target 740.08."
+    },
+    {
+      "t": "2026-12-28T16:35:15.142Z",
+      "msg": "Closed SPY PUT 733 at $0.75 — Stop loss -31%. P&L −$29.00."
+    },
+    {
+      "t": "2026-12-28T16:10:15.144Z",
+      "msg": "Bought 1× SPY 733 PUT exp 2026-12-29 at $1.04 ($104.00). Why: Tapped bearish OB 735.91–736.61; Below VWAP 736.09; Bearish reaction candle."
+    },
+    {
+      "t": "2026-12-28T16:05:15.133Z",
+      "msg": "Closed IWM CALL 268 at $0.54 — Stop loss -33%. P&L −$24.00."
+    },
+    {
+      "t": "2026-12-28T14:50:15.059Z",
+      "msg": "Bought 1× IWM 268 CALL exp 2026-12-29 at $0.78 ($78.00). Why: Tapped bullish OB 266.73–267.56; Above VWAP 267.60; Bullish reaction candle; Bounced off lower Bollinger 267.49."
+    },
+    {
+      "t": "2026-12-28T14:50:15.059Z",
+      "msg": "Tried to buy SPY261229C00738000 at $1.18 but it didn't fill. Cancelled."
+    },
+    {
+      "t": "2026-12-28T14:35:15.182Z",
+      "msg": "Saw a IWM call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-28T14:30:15.110Z",
+      "msg": "Saw a SPY call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-28T14:30:15.110Z",
+      "msg": "Good morning. New trading day 2026-12-28. Cash $351.00."
+    },
+    {
+      "t": "2026-12-24T17:55:15.231Z",
+      "msg": "Saw a SPY call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-24T17:50:15.310Z",
+      "msg": "Saw a IWM put setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-24T17:45:15.318Z",
+      "msg": "Closed SPY CALL 741 at $1.06 — Market closing soon — flat before close. P&L −$13.00."
+    },
+    {
+      "t": "2026-12-24T16:50:15.236Z",
+      "msg": "Bought 1× SPY 741 CALL exp 2026-12-28 at $1.19 ($119.00). Why: Tapped bullish FVG 738.95–739.19; Tapped bullish OB 739.13–739.57; Above VWAP 739.11; Bullish reaction candle; Bounced off lower Bollinger 739.26."
+    },
+    {
+      "t": "2026-12-24T16:45:15.307Z",
+      "msg": "Closed QQQ CALL 686 at $0.84 — Stop loss -31%. P&L −$45.00."
+    },
+    {
+      "t": "2026-12-24T15:25:15.304Z",
+      "msg": "Bought 1× QQQ 686 CALL exp 2026-12-28 at $1.29 ($129.00). Why: Tapped bullish OB 681.75–682.40; Above VWAP 681.69; Bullish reaction candle."
+    },
+    {
+      "t": "2026-12-24T15:25:15.304Z",
+      "msg": "Closed IWM CALL 269 at $0.74 — Take profit +50%. P&L +$42.00."
+    },
+    {
+      "t": "2026-12-24T14:55:15.485Z",
+      "msg": "Bought 2× IWM 269 CALL exp 2026-12-28 at $0.53 ($106.00). Why: Tapped bullish FVG 267.56–268.01; Tapped bullish Breaker 267.85–267.99; Above VWAP 267.68; Bullish reaction candle."
+    },
+    {
+      "t": "2026-12-24T14:30:15.636Z",
+      "msg": "Good morning. New trading day 2026-12-24. Cash $367.00."
+    },
+    {
+      "t": "2026-12-23T20:55:15.310Z",
+      "msg": "Saw a IWM call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-23T20:45:15.326Z",
+      "msg": "Closed SPY CALL 734 at $1.45 — Market closing soon — flat before close. P&L +$21.00."
+    },
+    {
+      "t": "2026-12-23T19:00:15.302Z",
+      "msg": "Bought 1× SPY 734 CALL exp 2026-12-24 at $1.24 ($124.00). Why: Tapped bullish FVG 732.65–732.78; Tapped bullish Breaker 732.00–732.81; Above VWAP 730.22; Bullish reaction candle."
+    },
+    {
+      "t": "2026-12-23T18:40:15.083Z",
+      "msg": "Closed IWM CALL 266 at $0.88 — Take profit +54%. P&L +$26.00."
+    },
+    {
+      "t": "2026-12-23T18:10:15.119Z",
+      "msg": "Bought 1× IWM 266 CALL exp 2026-12-24 at $0.62 ($62.00). Why: Tapped bullish FVG 265.54–265.65; Tapped bullish OB 265.48–265.54; Above VWAP 265.40; Bullish reaction candle."
+    },
+    {
+      "t": "2026-12-23T18:05:15.478Z",
+      "msg": "Tried to buy SPY261224C00733000 at $1.17 but it didn't fill. Cancelled."
+    },
+    {
+      "t": "2026-12-23T17:40:15.052Z",
+      "msg": "Closed IWM PUT 265 at $0.43 — Stop loss -39%. P&L −$25.00."
+    },
+    {
+      "t": "2026-12-23T15:05:15.141Z",
+      "msg": "Bought 1× IWM 265 PUT exp 2026-12-24 at $0.68 ($68.00). Why: Tapped bearish Breaker 266.28–266.63; Below VWAP 266.13; Bearish reaction candle; Lost Bollinger mid 265.69."
+    },
+    {
+      "t": "2026-12-23T14:40:15.147Z",
+      "msg": "Saw a QQQ call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-23T14:35:15.162Z",
+      "msg": "Saw a QQQ call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-23T14:30:15.134Z",
+      "msg": "Good morning. New trading day 2026-12-23. Cash $345.00."
+    },
+    {
+      "t": "2026-12-22T20:45:15.310Z",
+      "msg": "Saw a IWM put setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-22T20:40:15.275Z",
+      "msg": "Saw a IWM put setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-22T20:35:15.308Z",
+      "msg": "Saw a IWM put setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-22T20:30:15.240Z",
+      "msg": "Saw a SPY call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-22T20:25:15.309Z",
+      "msg": "Saw a SPY call setup but it's outside my entry window (9:45–15:15 ET)."
+    },
+    {
+      "t": "2026-12-22T20:05:15.366Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T19:35:15.297Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T19:10:15.767Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T19:00:15.317Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T18:55:15.616Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T18:35:15.297Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T18:10:15.263Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T18:00:15.278Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T17:55:15.310Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T17:50:15.296Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T17:25:15.303Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T17:05:15.445Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T17:00:15.297Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T16:55:15.318Z",
+      "msg": "Saw a QQQ setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T16:50:15.528Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T16:45:15.351Z",
+      "msg": "Saw a IWM setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T16:35:15.310Z",
+      "msg": "Saw a SPY setup, but I've hit my 3 trades for today."
+    },
+    {
+      "t": "2026-12-22T16:20:15.219Z",
+      "msg": "Closed SPY CALL 730 at $0.99 — Stop loss -38%. P&L −$59.00."
+    },
+    {
+      "t": "2026-12-22T15:40:15.227Z",
+      "msg": "Bought 1× SPY 730 CALL exp 2026-12-23 at $1.58 ($158.00). Why: Tapped bullish FVG 727.00–728.01; Tapped bullish OB 726.24–727.43; Tapped bullish Breaker 726.58–727.46; Above VWAP 727.37; Bullish reaction candle; Unfilled gap above, target 731.55."
+    },
+    {
+      "t": "2026-12-22T15:15:15.221Z",
+      "msg": "Closed IWM PUT 265 at $0.59 — Stop loss -37%. P&L −$60.00."
+    },
+    {
+      "t": "2026-12-22T15:05:15.377Z",
+      "msg": "Bought 2× IWM 265 PUT exp 2026-12-23 at $0.89 ($178.00). Why: Tapped bearish Breaker 265.77–266.14; Below VWAP 266.21; Bearish reaction candle."
+    },
+    {
+      "t": "2026-12-22T15:05:15.377Z",
+      "msg": "Tried to buy QQQ261223P00660000 at $1.71 but it didn't fill. Cancelled."
+    },
+    {
+      "t": "2026-12-22T14:55:15.216Z",
+      "msg": "Tried to buy QQQ261223P00660000 at $1.61 but it didn't fill. Cancelled."
+    },
+    {
+      "t": "2026-12-22T14:55:15.216Z",
+      "msg": "Closed SPY CALL 730 at $1.27 — Lost VWAP (726.84 < 727.57). P&L −$36.00."
+    },
+    {
+      "t": "2026-12-22T14:45:15.220Z",
+      "msg": "Bought 1× SPY 730 CALL exp 2026-12-23 at $1.63 ($163.00). Why: Tapped bullish FVG 726.94–731.38; Above VWAP 727.68; Bullish reaction candle; Bounced off lower Bollinger 727.99; Unfilled gap above, target 731.55."
+    },
+    {
+      "t": "2026-12-22T14:30:15.232Z",
+      "msg": "Good morning. New trading day 2026-12-22. Cash $500.00."
+    }
+  ],
+  "scans": [
+    {
+      "symbol": "SPY",
+      "time": "2026-12-28T20:50:00Z",
+      "price": 737.88,
+      "vwap": 737.3208988683706,
+      "bb": {
+        "mid": 738.6152499999997,
+        "upper": 739.194960919338,
+        "lower": 738.0355390806615
+      },
+      "gap": {
+        "dir": "down",
+        "prevClose": 740.08,
+        "open": 736.565,
+        "sizePct": -0.47494865419954413,
+        "filled": false
+      },
+      "liveZones": 27,
+      "bull": {
+        "score": 7,
+        "reasons": [
+          "Tapped bullish FVG 737.54–737.83",
+          "Tapped bullish OB 737.79–738.11",
+          "Above VWAP 737.32",
+          "Bullish reaction candle",
+          "Bounced off lower Bollinger 738.04",
+          "Unfilled gap above, target 740.08"
+        ],
+        "hasZone": true,
+        "vwapOk": true,
+        "reaction": true
+      },
+      "bear": {
+        "score": -1,
+        "reasons": [
+          "Tapped bearish FVG 736.68–739.11",
+          "Overextended below lower band (−2)"
+        ],
+        "hasZone": true,
+        "vwapOk": false,
+        "reaction": false
+      },
+      "decision": "call",
+      "score": 7,
+      "reasons": [
+        "Tapped bullish FVG 737.54–737.83",
+        "Tapped bullish OB 737.79–738.11",
+        "Above VWAP 737.32",
+        "Bullish reaction candle",
+        "Bounced off lower Bollinger 738.04",
+        "Unfilled gap above, target 740.08"
+      ]
+    },
+    {
+      "symbol": "QQQ",
+      "time": "2026-12-28T20:50:00Z",
+      "price": 677.62,
+      "vwap": 676.2036171171361,
+      "bb": {
+        "mid": 678.01275,
+        "upper": 678.5595815554171,
+        "lower": 677.4659184445828
+      },
+      "gap": {
+        "dir": "down",
+        "prevClose": 679.83,
+        "open": 676.04,
+        "sizePct": -0.5574923142550456,
+        "filled": false
+      },
+      "liveZones": 32,
+      "bull": {
+        "score": 7,
+        "reasons": [
+          "Tapped bullish FVG 677.38–677.70",
+          "Tapped bullish Breaker 677.33–677.71",
+          "Above VWAP 676.20",
+          "Bullish reaction candle",
+          "Bounced off lower Bollinger 677.47",
+          "Unfilled gap above, target 679.83"
+        ],
+        "hasZone": true,
+        "vwapOk": true,
+        "reaction": true
+      },
+      "bear": {
+        "score": 1,
+        "reasons": [
+          "Tapped bearish FVG 676.11–680.95"
+        ],
+        "hasZone": true,
+        "vwapOk": false,
+        "reaction": false
+      },
+      "decision": "call",
+      "score": 7,
+      "reasons": [
+        "Tapped bullish FVG 677.38–677.70",
+        "Tapped bullish Breaker 677.33–677.71",
+        "Above VWAP 676.20",
+        "Bullish reaction candle",
+        "Bounced off lower Bollinger 677.47",
+        "Unfilled gap above, target 679.83"
+      ]
+    },
+    {
+      "symbol": "IWM",
+      "time": "2026-12-28T20:50:00Z",
+      "price": 266.78,
+      "vwap": 267.209466569827,
+      "bb": {
+        "mid": 267.20349999999996,
+        "upper": 267.6193377087278,
+        "lower": 266.7876622912721
+      },
+      "gap": {
+        "dir": "down",
+        "prevClose": 267.9,
+        "open": 267.235,
+        "sizePct": -0.24822695035459635,
+        "filled": true
+      },
+      "liveZones": 22,
+      "bull": {
+        "score": 4,
+        "reasons": [
+          "Tapped bullish OB 266.69–266.94",
+          "Bullish reaction candle",
+          "Bounced off lower Bollinger 266.79"
+        ],
+        "hasZone": true,
+        "vwapOk": false,
+        "reaction": true
+      },
+      "bear": {
+        "score": 2,
+        "reasons": [
+          "Tapped bearish FVG 266.78–267.02",
+          "Tapped bearish Breaker 266.73–267.56",
+          "Below VWAP 267.21",
+          "Overextended below lower band (−2)"
+        ],
+        "hasZone": true,
+        "vwapOk": true,
+        "reaction": false
+      },
+      "decision": "none",
+      "score": 4,
+      "reasons": [
+        "Tapped bullish OB 266.69–266.94",
+        "Bullish reaction candle",
+        "Bounced off lower Bollinger 266.79"
+      ]
+    }
+  ],
+  "lastRun": {
+    "t": "2026-12-28T20:55:15.207Z",
+    "et": "2026-12-28 15:55 ET",
+    "equity": 354
+  },
+  "startedAt": "2026-12-22T14:30:15.232Z",
+  "nextClose": "2026-12-28T16:00:00-05:00",
+  "nextOpen": "2026-12-29T09:30:00-05:00"
+}
