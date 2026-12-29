@@ -2,7 +2,13 @@ name: Chris strategy lab
 
 # Manual only. Tests published strategies on past prices. Never trades.
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Which test to run
+        type: choice
+        options: [lab, letrun]
+        default: lab
 
 permissions:
   contents: read
@@ -18,6 +24,7 @@ jobs:
           node-version: 20
       - name: Run the strategy lab (no orders)
         env:
+          TEST: ${{ inputs.test }}
           ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: node src/lab.js
+        run: node "src/$TEST.js"

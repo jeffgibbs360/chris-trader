@@ -137,18 +137,32 @@ export async function simulate(barsBySym, cfg, { priceProvider = null, fixedCash
       // Live Chris checks price every 30 seconds, so use the bar's low/high when
       // we have them. Stop is assumed to come first, and a gap fills at the open.
       const e = position.entryPrice;
-      const stop = e * (1 - cfg.stopLossPct);
-      const target = e * (1 + cfg.takeProfitPct);
+      // Research option (backtest only): cfg.runner lets a winner run past the
+      // target behind a trailing stop. The stop uses the best price from EARLIER
+      // candles, and 'strong' is judged on the previous finished candle.
+      const run = cfg.runner;
+      const peak = position.peak ?? e;
+      const running = run && (run.mode === 'strength' ? position.running : peak >= e * (1 + run.trigger));
+      const stop = Math.max(e * (1 - cfg.stopLossPct), running && run.giveBack ? peak * (1 - run.giveBack) : 0);
+      let target = e * (1 + cfg.takeProfitPct);
+      if (run && (run.mode !== 'strength' || position.running)) target = Infinity;
+      if (run?.mode === 'strength' && !position.running && position.strong && (q.high ?? q.mid) >= target) {
+        position.running = true; target = Infinity;
+      }
       const half = q.mid - q.bid;
       let reason = null;
       if (q.low != null && q.low <= stop) {
-        reason = 'Stop loss'; q.bid = Math.max(0.01, Math.min(stop, q.open) - half);
+        reason = running && stop > e ? 'Trailing stop' : 'Stop loss'; q.bid = Math.max(0.01, Math.min(stop, q.open) - half);
       } else if (q.high != null && q.high >= target) {
         reason = 'Take profit'; q.bid = Math.max(target, q.open) - half;
       } else {
-        reason = exitCheck(position, q.mid, scan, minutes, { ...cfg, flattenAtMinutes: toMin(cfg.flattenAt) });
+        reason = exitCheck(position, q.mid, scan, minutes, { ...cfg, takeProfitPct: target === Infinity ? Infinity : cfg.takeProfitPct, flattenAtMinutes: toMin(cfg.flattenAt) });
         if (!reason && minutes >= lastMinute[date] - 10) reason = 'Market closing soon';
       }
+      position.peak = Math.max(peak, q.high ?? q.mid);
+      const long = position.side === 'call';
+      position.strong = (long ? scan.trend.rising : scan.trend.falling)
+        && (long ? scan.price > scan.vwap : scan.price < scan.vwap) && !!(long ? scan.bull : scan.bear)?.reaction;
       if (reason) {
         const pnl = (q.bid - position.entryPrice) * 100 * position.qty;
         cash += q.bid * 100 * position.qty;
