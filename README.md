@@ -29,7 +29,7 @@ On each completed 5-minute candle, for each ticker, Chris finds:
 
 **Exit (first one that hits):** +50% take profit · −30% stop · price crosses back through VWAP · 3:45 ET (always flat overnight).
 
-**Guardrails:** 1 position at a time · max 3 trades/day · stops for the day after −$100 · no entries before 10:30 or after 3:15 ET.
+**Guardrails:** 1 position at a time · max 3 trades/day · stops for the day after −$100 · no entries before 9:45 or after 3:15 ET.
 
 **v2 rules:** a Bollinger bounce only counts if the candle touches the outer band *and closes back inside it*; all 3 candles of a fair value gap (and order blocks/breakers built from gaps) must be from the same trading day; each zone is used only on its first tap; calls require the 20-bar average to be higher than 6 bars ago (puts: lower). While a position is open its price is checked every 30 seconds for stop/take-profit/end-of-day (entries and VWAP exits stay on completed 5-minute candles), and a persisted guard plus a deterministic order ID prevent duplicate sell orders. New trades are tagged `v2`.
 

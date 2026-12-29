@@ -244,7 +244,7 @@ function fakeAlpaca(barsBySym, getNow) {
 // ---------- 6. v2 rules: config, Bollinger, same-day zones, first tap, trend ----------
 {
   assert.equal(cfg.minScore, 5, 'v2 minScore 5');
-  assert.equal(cfg.noEntriesBefore, '10:30', 'v2 no entries before 10:30 ET');
+  assert.equal(cfg.noEntriesBefore, '9:45', 'entries allowed from 9:45 ET');
   assert.equal(cfg.maxTradesPerDay, 3); assert.equal(cfg.dailyLossLimit, 100);
   assert.equal(cfg.maxRiskPerTradePct, 0.4, 'budget stays 40%');
   const old = cfgForRules(cfg, 'old');

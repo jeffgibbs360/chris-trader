@@ -16,7 +16,7 @@
   "takeProfitPct": 0.5,
   "stopLossPct": 0.3,
   "vwapExitBufferPct": 0.001,
-  "noEntriesBefore": "10:30",
+  "noEntriesBefore": "9:45",
   "noEntriesAfter": "15:15",
   "flattenAt": "15:45",
   "bbBounceRequiresCloseBackInside": true,
