@@ -24,7 +24,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.44
+    "lastBid": 3.05
   },
   {
     "key": "2026-12-30|SPY|put|Breaker:bear:731.41-731.59@2026-12-30T17:30:00Z",
@@ -51,7 +51,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.04
+    "lastBid": 2.52
   },
   {
     "key": "2026-12-30|IWM|put|FVG:bear:262.66-262.70@2026-12-30T17:00:00Z,OB:bear:262.69-262.77@2026-12-30T17:00:00Z,OB:bear:262.70-262.94@2026-12-30T17:00:00Z",
@@ -79,7 +79,7 @@
     "contractNote": null,
     "qty": 4,
     "status": "open",
-    "lastBid": 0.77
+    "lastBid": 1.01
   },
   {
     "key": "2026-12-30|QQQ|put|OB:bear:671.09-671.68@2026-12-30T16:45:00Z",
@@ -106,7 +106,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.44
+    "lastBid": 3.05
   },
   {
     "key": "2026-12-30|SPY|put|OB:bear:731.71-732.16@2026-12-30T16:45:00Z",
@@ -132,8 +132,13 @@
     },
     "contractNote": null,
     "qty": 2,
-    "status": "open",
-    "lastBid": 2.04
+    "status": "closed",
+    "lastBid": 2.52,
+    "exitTime": "2026-12-30T17:50:15.049Z",
+    "exitPrice": 2.52,
+    "exitReason": "Take profit +50%",
+    "pnl": 168.00000000000003,
+    "pnlPct": 50.000000000000014
   },
   {
     "key": "2026-12-30|QQQ|put|Breaker:bear:672.20-673.89@2026-12-30T15:40:00Z",
@@ -160,7 +165,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.84
+    "lastBid": 3.5
   },
   {
     "key": "2026-12-30|QQQ|put|Breaker:bear:672.20-673.89@2026-12-30T15:40:00Z,Breaker:bear:673.35-673.76@2026-12-30T15:40:00Z",
@@ -186,8 +191,13 @@
     },
     "contractNote": null,
     "qty": 1,
-    "status": "open",
-    "lastBid": 3.3
+    "status": "closed",
+    "lastBid": 4,
+    "exitTime": "2026-12-30T17:50:15.049Z",
+    "exitPrice": 4,
+    "exitReason": "Take profit +70%",
+    "pnl": 165,
+    "pnlPct": 70.2127659574468
   },
   {
     "key": "2026-12-30|QQQ|call|FVG:bull:676.00-676.51@2026-12-30T14:45:00Z,Breaker:bull:675.97-676.36@2026-12-30T14:40:00Z,Breaker:bull:675.66-676.21@2026-12-30T14:40:00Z",
