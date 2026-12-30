@@ -1,5 +1,33 @@
 [
   {
+    "key": "2026-12-30|IWM|put|FVG:bear:262.66-262.70@2026-12-30T17:00:00Z,OB:bear:262.69-262.77@2026-12-30T17:00:00Z,OB:bear:262.70-262.94@2026-12-30T17:00:00Z",
+    "id": "skip-2026-12-30-IWM-put",
+    "t": "2026-12-30T17:30:15.085Z",
+    "symbol": "IWM",
+    "side": "put",
+    "reason": "v2: no live first-tap same-day zone",
+    "score": 5,
+    "reasons": [
+      "Tapped bearish FVG 262.66–262.70",
+      "Tapped bearish OB 262.69–262.77",
+      "Below VWAP 264.10",
+      "Bearish reaction candle"
+    ],
+    "underlyingPrice": 262.64,
+    "contract": {
+      "symbol": "IWM261231P00262000",
+      "strike": 262,
+      "expiration": "2026-12-31",
+      "ask": 0.81,
+      "bid": 0.8,
+      "delta": -0.4037
+    },
+    "contractNote": null,
+    "qty": 4,
+    "status": "open",
+    "lastBid": 0.8
+  },
+  {
     "key": "2026-12-30|QQQ|put|OB:bear:671.09-671.68@2026-12-30T16:45:00Z",
     "id": "skip-2026-12-30-QQQ-put",
     "t": "2026-12-30T17:00:15.078Z",
@@ -24,7 +52,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 1.93
+    "lastBid": 2.08
   },
   {
     "key": "2026-12-30|SPY|put|OB:bear:731.71-732.16@2026-12-30T16:45:00Z",
@@ -51,7 +79,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.65
+    "lastBid": 1.8
   },
   {
     "key": "2026-12-30|QQQ|put|Breaker:bear:672.20-673.89@2026-12-30T15:40:00Z",
@@ -78,7 +106,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.23
+    "lastBid": 2.43
   },
   {
     "key": "2026-12-30|QQQ|put|Breaker:bear:672.20-673.89@2026-12-30T15:40:00Z,Breaker:bear:673.35-673.76@2026-12-30T15:40:00Z",
@@ -105,7 +133,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.64
+    "lastBid": 2.89
   },
   {
     "key": "2026-12-30|QQQ|call|FVG:bull:676.00-676.51@2026-12-30T14:45:00Z,Breaker:bull:675.97-676.36@2026-12-30T14:40:00Z,Breaker:bull:675.66-676.21@2026-12-30T14:40:00Z",
