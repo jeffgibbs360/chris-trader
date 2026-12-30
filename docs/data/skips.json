@@ -24,7 +24,7 @@
     "contractNote": null,
     "qty": 4,
     "status": "open",
-    "lastBid": 0.92
+    "lastBid": 0.84
   },
   {
     "key": "2026-12-30|QQQ|put|OB:bear:671.13-671.97@2026-12-30T17:30:00Z",
@@ -83,7 +83,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.71
+    "lastBid": 2.52
   },
   {
     "key": "2026-12-30|IWM|put|FVG:bear:262.66-262.70@2026-12-30T17:00:00Z,OB:bear:262.69-262.77@2026-12-30T17:00:00Z,OB:bear:262.70-262.94@2026-12-30T17:00:00Z",
@@ -111,7 +111,7 @@
     "contractNote": null,
     "qty": 4,
     "status": "open",
-    "lastBid": 0.92
+    "lastBid": 0.84
   },
   {
     "key": "2026-12-30|QQQ|put|OB:bear:671.09-671.68@2026-12-30T16:45:00Z",
