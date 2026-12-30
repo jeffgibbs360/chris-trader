@@ -1,5 +1,34 @@
 [
   {
+    "id": "2026-12-30-1",
+    "underlying": "IWM",
+    "side": "put",
+    "contract": "IWM270104P00261000",
+    "strike": 261,
+    "expiration": "2027-01-04",
+    "qty": 3,
+    "entryTime": "2026-12-30T18:25:15.062Z",
+    "entryPrice": 1,
+    "lastMid": 0.935,
+    "entryUnderlying": 262.32,
+    "entryScore": 5,
+    "entryReasons": [
+      "Tapped bearish FVG 262.36–262.40",
+      "Tapped bearish OB 262.38–262.61",
+      "Below VWAP 263.91",
+      "Bearish reaction candle",
+      "Falling 20-bar average"
+    ],
+    "delta": -0.3568,
+    "version": "v2",
+    "contractFallback": false,
+    "exitTime": "2026-12-30T20:45:15.218Z",
+    "exitPrice": 0.94,
+    "exitReason": "Market closing soon — flat before close",
+    "pnl": -18.000000000000014,
+    "pnlPct": -6.000000000000005
+  },
+  {
     "id": "2026-12-29-1",
     "underlying": "SPY",
     "side": "put",
