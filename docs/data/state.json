@@ -436,6 +436,10 @@
     {
       "t": "2026-12-30T16:40:15.080Z",
       "equity": 993
+    },
+    {
+      "t": "2026-12-30T16:45:15.053Z",
+      "equity": 993
     }
   ],
   "journal": [
@@ -723,19 +727,19 @@
   "scans": [
     {
       "symbol": "SPY",
-      "time": "2026-12-30T16:35:00Z",
-      "price": 732,
-      "vwap": 734.4603248022688,
+      "time": "2026-12-30T16:40:00Z",
+      "price": 731.73,
+      "vwap": 734.3480228832816,
       "bb": {
-        "mid": 733.8394999999999,
-        "upper": 736.9729532069267,
-        "lower": 730.7060467930731
+        "mid": 733.6339999999999,
+        "upper": 736.7547700972675,
+        "lower": 730.5132299027323
       },
       "gap": null,
       "liveZones": 12,
       "trend": {
-        "maNow": 733.8394999999999,
-        "maThen": 735.1145,
+        "maNow": 733.6339999999999,
+        "maThen": 734.9295,
         "rising": false,
         "falling": true
       },
@@ -751,7 +755,7 @@
       "bear": {
         "score": 2,
         "reasons": [
-          "Below VWAP 734.46",
+          "Below VWAP 734.35",
           "Bearish reaction candle",
           "Falling 20-bar average"
         ],
@@ -764,20 +768,20 @@
       "decision": "none",
       "score": 2,
       "reasons": [
-        "Below VWAP 734.46",
+        "Below VWAP 734.35",
         "Bearish reaction candle",
         "Falling 20-bar average"
       ]
     },
     {
       "symbol": "QQQ",
-      "time": "2026-12-30T16:35:00Z",
-      "price": 671.535,
-      "vwap": 674.3621327477487,
+      "time": "2026-12-30T16:40:00Z",
+      "price": 671.215,
+      "vwap": 674.2992156240124,
       "bb": {
-        "mid": 673.4262499999999,
-        "upper": 677.3946903422502,
-        "lower": 669.4578096577495
+        "mid": 673.1592499999999,
+        "upper": 676.9649657999513,
+        "lower": 669.3535342000486
       },
       "gap": {
         "dir": "up",
@@ -788,8 +792,8 @@
       },
       "liveZones": 12,
       "trend": {
-        "maNow": 673.4262499999999,
-        "maThen": 674.9365,
+        "maNow": 673.1592499999999,
+        "maThen": 674.7395000000001,
         "rising": false,
         "falling": true
       },
@@ -805,7 +809,7 @@
       "bear": {
         "score": 2,
         "reasons": [
-          "Below VWAP 674.36",
+          "Below VWAP 674.30",
           "Bearish reaction candle",
           "Falling 20-bar average"
         ],
@@ -818,26 +822,26 @@
       "decision": "none",
       "score": 2,
       "reasons": [
-        "Below VWAP 674.36",
+        "Below VWAP 674.30",
         "Bearish reaction candle",
         "Falling 20-bar average"
       ]
     },
     {
       "symbol": "IWM",
-      "time": "2026-12-30T16:35:00Z",
-      "price": 262.99,
-      "vwap": 264.3745137234571,
+      "time": "2026-12-30T16:40:00Z",
+      "price": 262.86,
+      "vwap": 264.3220081941687,
       "bb": {
-        "mid": 263.96925,
-        "upper": 265.42073294857363,
-        "lower": 262.51776705142635
+        "mid": 263.85699999999997,
+        "upper": 265.2868615317575,
+        "lower": 262.42713846824245
       },
       "gap": null,
-      "liveZones": 21,
+      "liveZones": 23,
       "trend": {
-        "maNow": 263.96925,
-        "maThen": 264.772,
+        "maNow": 263.85699999999997,
+        "maThen": 264.61449999999996,
         "rising": false,
         "falling": true
       },
@@ -853,7 +857,7 @@
       "bear": {
         "score": 2,
         "reasons": [
-          "Below VWAP 264.37",
+          "Below VWAP 264.32",
           "Bearish reaction candle",
           "Falling 20-bar average"
         ],
@@ -866,15 +870,15 @@
       "decision": "none",
       "score": 2,
       "reasons": [
-        "Below VWAP 264.37",
+        "Below VWAP 264.32",
         "Bearish reaction candle",
         "Falling 20-bar average"
       ]
     }
   ],
   "lastRun": {
-    "t": "2026-12-30T16:40:15.080Z",
-    "et": "2026-12-30 11:40 ET",
+    "t": "2026-12-30T16:45:15.053Z",
+    "et": "2026-12-30 11:45 ET",
     "equity": 993
   },
   "startedAt": "2026-12-29T14:30:15.233Z",
