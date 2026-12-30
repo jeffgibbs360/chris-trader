@@ -155,7 +155,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 4.65
+    "lastBid": 4.8
   },
   {
     "key": "2026-12-30|QQQ|put|FVG:bear:675.54-675.55@2026-12-29T18:20:00Z,OB:bear:675.97-676.36@2026-12-29T18:00:00Z,OB:bear:675.66-676.21@2026-12-29T18:20:00Z,Breaker:bear:674.86-675.55@2026-12-29T18:30:00Z,Breaker:bear:675.25-675.53@2026-12-29T18:25:00Z",
@@ -286,8 +286,13 @@
     },
     "contractNote": null,
     "qty": 2,
-    "status": "open",
-    "lastBid": 2.5
+    "status": "closed",
+    "lastBid": 2.66,
+    "exitTime": "2026-12-30T15:40:15.070Z",
+    "exitPrice": 2.66,
+    "exitReason": "Take profit +53%",
+    "pnl": 184.00000000000003,
+    "pnlPct": 52.87356321839082
   },
   {
     "key": "2026-12-30|SPY|call|Breaker:bull:735.93-736.20@2026-12-29T20:15:00Z",
