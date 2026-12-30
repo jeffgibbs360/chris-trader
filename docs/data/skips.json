@@ -25,7 +25,7 @@
     "contractNote": null,
     "qty": 4,
     "status": "open",
-    "lastBid": 0.66
+    "lastBid": 0.69
   },
   {
     "key": "2026-12-30|IWM|put|Breaker:bear:262.13-262.37@2026-12-30T18:55:00Z",
@@ -52,7 +52,7 @@
     "contractNote": null,
     "qty": 4,
     "status": "open",
-    "lastBid": 0.66
+    "lastBid": 0.69
   },
   {
     "key": "2026-12-30|IWM|put|FVG:bear:262.38-262.48@2026-12-30T18:50:00Z,FVG:bear:262.26-262.35@2026-12-30T18:55:00Z,OB:bear:262.38-262.61@2026-12-30T18:15:00Z,OB:bear:262.40-262.52@2026-12-30T18:15:00Z,Breaker:bear:262.13-262.37@2026-12-30T18:55:00Z",
@@ -82,7 +82,7 @@
     "contractNote": null,
     "qty": 3,
     "status": "open",
-    "lastBid": 1.08
+    "lastBid": 1.1
   },
   {
     "key": "2026-12-30|IWM|put|FVG:bear:262.26-262.35@2026-12-30T18:55:00Z,Breaker:bear:262.13-262.37@2026-12-30T18:55:00Z",
@@ -110,7 +110,7 @@
     "contractNote": null,
     "qty": 2,
     "status": "open",
-    "lastBid": 1.08
+    "lastBid": 1.1
   },
   {
     "key": "2026-12-30|IWM|put|OB:bear:262.38-262.61@2026-12-30T18:15:00Z",
@@ -137,7 +137,7 @@
     "contractNote": null,
     "qty": 3,
     "status": "open",
-    "lastBid": 0.66
+    "lastBid": 0.69
   },
   {
     "key": "2026-12-30|IWM|put|OB:bear:262.42-262.52@2026-12-30T17:50:00Z,OB:bear:262.38-262.61@2026-12-30T18:15:00Z,OB:bear:262.40-262.52@2026-12-30T18:15:00Z",
@@ -165,7 +165,7 @@
     "contractNote": null,
     "qty": 3,
     "status": "open",
-    "lastBid": 1.08
+    "lastBid": 1.1
   },
   {
     "key": "2026-12-30|IWM|put|FVG:bear:262.52-262.55@2026-12-30T17:40:00Z,OB:bear:262.42-262.52@2026-12-30T17:50:00Z,OB:bear:262.38-262.61@2026-12-30T18:15:00Z,OB:bear:262.40-262.52@2026-12-30T18:15:00Z",
@@ -192,8 +192,13 @@
     },
     "contractNote": null,
     "qty": 3,
-    "status": "open",
-    "lastBid": 1.08
+    "status": "closed",
+    "lastBid": 1.24,
+    "exitTime": "2026-12-30T19:36:48.402Z",
+    "exitPrice": 1.24,
+    "exitReason": "Take profit +51%",
+    "pnl": 126.00000000000003,
+    "pnlPct": 51.219512195121965
   },
   {
     "key": "2026-12-30|SPY|put|FVG:bear:729.78-730.11@2026-12-30T18:15:00Z,OB:bear:729.94-730.61@2026-12-30T18:15:00Z",
@@ -285,7 +290,7 @@
     "contractNote": null,
     "qty": 4,
     "status": "open",
-    "lastBid": 1.08
+    "lastBid": 1.1
   },
   {
     "key": "2026-12-30|QQQ|put|OB:bear:671.13-671.97@2026-12-30T17:30:00Z",
@@ -376,8 +381,13 @@
     },
     "contractNote": null,
     "qty": 4,
-    "status": "open",
-    "lastBid": 1.08
+    "status": "closed",
+    "lastBid": 1.24,
+    "exitTime": "2026-12-30T19:36:48.402Z",
+    "exitPrice": 1.24,
+    "exitReason": "Take profit +53%",
+    "pnl": 171.99999999999997,
+    "pnlPct": 53.08641975308641
   },
   {
     "key": "2026-12-30|QQQ|put|OB:bear:671.09-671.68@2026-12-30T16:45:00Z",
