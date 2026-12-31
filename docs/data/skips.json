@@ -1,5 +1,87 @@
 [
   {
+    "key": "2026-12-31|IWM|put|OB:bear:258.56-258.80@2026-12-31T17:35:00Z",
+    "id": "skip-2026-12-31-IWM-put",
+    "t": "2026-12-31T18:10:15.243Z",
+    "symbol": "IWM",
+    "side": "put",
+    "reason": "v2: no live first-tap same-day zone",
+    "score": 4,
+    "reasons": [
+      "Tapped bearish OB 258.56–258.80",
+      "Below VWAP 259.64",
+      "Bearish reaction candle"
+    ],
+    "underlyingPrice": 258.41,
+    "contract": {
+      "symbol": "IWM270104P00258000",
+      "strike": 258,
+      "expiration": "2027-01-04",
+      "ask": 1.22,
+      "bid": 1.21,
+      "delta": -0.44
+    },
+    "contractNote": null,
+    "qty": 3,
+    "status": "open",
+    "lastBid": 1.21
+  },
+  {
+    "key": "2026-12-31|QQQ|put|OB:bear:658.63-659.54@2026-12-31T17:35:00Z",
+    "id": "skip-2026-12-31-QQQ-put",
+    "t": "2026-12-31T18:10:15.243Z",
+    "symbol": "QQQ",
+    "side": "put",
+    "reason": "v2: no live first-tap same-day zone",
+    "score": 4,
+    "reasons": [
+      "Tapped bearish OB 658.63–659.54",
+      "Below VWAP 662.53",
+      "Bearish reaction candle"
+    ],
+    "underlyingPrice": 658.42,
+    "contract": {
+      "symbol": "QQQ270104P00656000",
+      "strike": 656,
+      "expiration": "2027-01-04",
+      "ask": 3.3,
+      "bid": 3.25,
+      "delta": -0.4071
+    },
+    "contractNote": null,
+    "qty": 1,
+    "status": "open",
+    "lastBid": 3.25
+  },
+  {
+    "key": "2026-12-31|SPY|put|FVG:bear:720.18-720.66@2026-12-31T17:35:00Z,OB:bear:720.20-721.08@2026-12-31T17:35:00Z",
+    "id": "skip-2026-12-31-SPY-put",
+    "t": "2026-12-31T18:10:15.243Z",
+    "symbol": "SPY",
+    "side": "put",
+    "reason": "v2: no live first-tap same-day zone",
+    "score": 5,
+    "reasons": [
+      "Tapped bearish FVG 720.18–720.66",
+      "Tapped bearish OB 720.20–721.08",
+      "Below VWAP 722.89",
+      "Bearish reaction candle"
+    ],
+    "underlyingPrice": 719.83,
+    "contract": {
+      "symbol": "SPY270104P00718000",
+      "strike": 718,
+      "expiration": "2027-01-04",
+      "ask": 2.74,
+      "bid": 2.72,
+      "delta": -0.4026
+    },
+    "contractNote": null,
+    "qty": 1,
+    "status": "open",
+    "lastBid": 2.72
+  },
+  {
     "key": "2026-12-31|IWM|put|FVG:bear:258.65-258.92@2026-12-31T17:15:00Z,OB:bear:258.56-258.80@2026-12-31T17:35:00Z",
     "id": "skip-2026-12-31-IWM-put",
     "t": "2026-12-31T18:05:15.239Z",
@@ -26,7 +108,7 @@
     "contractNote": null,
     "qty": 3,
     "status": "open",
-    "lastBid": 1.2
+    "lastBid": 1.21
   },
   {
     "key": "2026-12-31|QQQ|put|FVG:bear:658.68-659.28@2026-12-31T17:35:00Z,OB:bear:658.63-659.54@2026-12-31T17:35:00Z,Breaker:bear:658.89-659.37@2026-12-31T17:30:00Z",
@@ -56,7 +138,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 3.35
+    "lastBid": 3.25
   },
   {
     "key": "2026-12-31|SPY|put|FVG:bear:720.18-720.66@2026-12-31T17:35:00Z,OB:bear:720.20-721.08@2026-12-31T17:35:00Z,Breaker:bear:720.45-721.00@2026-12-31T17:30:00Z",
