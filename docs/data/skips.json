@@ -1,5 +1,93 @@
 [
   {
+    "key": "2026-12-31|IWM|call|FVG:bull:259.46-259.75@2026-12-31T20:15:00Z,FVG:bull:259.75-259.86@2026-12-31T20:20:00Z",
+    "id": "skip-2026-12-31-IWM-call",
+    "t": "2026-12-31T20:55:15.228Z",
+    "symbol": "IWM",
+    "side": "call",
+    "reason": "outside entry window",
+    "score": 4,
+    "reasons": [
+      "Tapped bullish FVG 259.46–259.75",
+      "Above VWAP 259.58",
+      "Bullish reaction candle",
+      "Unfilled gap above, target 262.43"
+    ],
+    "underlyingPrice": 260.175,
+    "contract": {
+      "symbol": "IWM270104C00261000",
+      "strike": 261,
+      "expiration": "2027-01-04",
+      "ask": 0.81,
+      "bid": 0.79,
+      "delta": 0.4181
+    },
+    "contractNote": null,
+    "qty": 4,
+    "status": "open",
+    "lastBid": 0.79
+  },
+  {
+    "key": "2026-12-31|QQQ|call|FVG:bull:660.49-661.03@2026-12-31T19:55:00Z,FVG:bull:661.59-661.65@2026-12-31T20:10:00Z,Breaker:bull:661.56-662.44@2026-12-31T20:15:00Z",
+    "id": "skip-2026-12-31-QQQ-call",
+    "t": "2026-12-31T20:55:15.228Z",
+    "symbol": "QQQ",
+    "side": "call",
+    "reason": "outside entry window",
+    "score": 7,
+    "reasons": [
+      "Tapped bullish FVG 660.49–661.03",
+      "Tapped bullish Breaker 661.56–662.44",
+      "Above VWAP 661.79",
+      "Bullish reaction candle",
+      "Reclaimed Bollinger mid 661.30",
+      "Unfilled gap above, target 669.51"
+    ],
+    "underlyingPrice": 661.92,
+    "contract": {
+      "symbol": "QQQ270104C00666000",
+      "strike": 666,
+      "expiration": "2027-01-04",
+      "ask": 2.35,
+      "bid": 2.3,
+      "delta": 0.386
+    },
+    "contractNote": null,
+    "qty": 1,
+    "status": "open",
+    "lastBid": 2.3
+  },
+  {
+    "key": "2026-12-31|SPY|call|FVG:bull:721.55-721.80@2026-12-31T19:55:00Z,Breaker:bull:720.70-721.53@2026-12-31T19:50:00Z,Breaker:bull:721.07-721.65@2026-12-31T19:50:00Z",
+    "id": "skip-2026-12-31-SPY-call",
+    "t": "2026-12-31T20:55:15.228Z",
+    "symbol": "SPY",
+    "side": "call",
+    "reason": "outside entry window",
+    "score": 7,
+    "reasons": [
+      "Tapped bullish FVG 721.55–721.80",
+      "Tapped bullish Breaker 720.70–721.53",
+      "Above VWAP 722.48",
+      "Bullish reaction candle",
+      "Reclaimed Bollinger mid 722.11",
+      "Unfilled gap above, target 729.58"
+    ],
+    "underlyingPrice": 722.8,
+    "contract": {
+      "symbol": "SPY270104C00726000",
+      "strike": 726,
+      "expiration": "2027-01-04",
+      "ask": 1.9,
+      "bid": 1.89,
+      "delta": 0.3757
+    },
+    "contractNote": null,
+    "qty": 2,
+    "status": "open",
+    "lastBid": 1.89
+  },
+  {
     "key": "2026-12-31|SPY|put|OB:bear:722.77-723.63@2026-12-31T16:05:00Z",
     "id": "skip-2026-12-31-SPY-put",
     "t": "2026-12-31T20:50:15.231Z",
@@ -23,8 +111,13 @@
     },
     "contractNote": null,
     "qty": 1,
-    "status": "open",
-    "lastBid": 2.19
+    "status": "closed",
+    "lastBid": 1.62,
+    "exitTime": "2026-12-31T20:55:15.228Z",
+    "exitPrice": 1.62,
+    "exitReason": "End of day — flat before close",
+    "pnl": -58.00000000000001,
+    "pnlPct": -26.363636363636367
   },
   {
     "key": "2026-12-31|QQQ|call|FVG:bull:662.24-662.52@2026-12-31T20:20:00Z,Breaker:bull:661.56-662.44@2026-12-31T20:15:00Z",
