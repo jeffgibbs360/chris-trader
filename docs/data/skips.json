@@ -1,5 +1,32 @@
 [
   {
+    "key": "2026-12-31|SPY|put|OB:bear:722.77-723.63@2026-12-31T16:05:00Z",
+    "id": "skip-2026-12-31-SPY-put",
+    "t": "2026-12-31T20:50:15.231Z",
+    "symbol": "SPY",
+    "side": "put",
+    "reason": "outside entry window",
+    "score": 4,
+    "reasons": [
+      "Tapped bearish OB 722.77–723.63",
+      "Below VWAP 722.49",
+      "Bearish reaction candle"
+    ],
+    "underlyingPrice": 722.115,
+    "contract": {
+      "symbol": "SPY270104P00720000",
+      "strike": 720,
+      "expiration": "2027-01-04",
+      "ask": 2.2,
+      "bid": 2.19,
+      "delta": -0.3948
+    },
+    "contractNote": null,
+    "qty": 1,
+    "status": "open",
+    "lastBid": 2.19
+  },
+  {
     "key": "2026-12-31|QQQ|call|FVG:bull:662.24-662.52@2026-12-31T20:20:00Z,Breaker:bull:661.56-662.44@2026-12-31T20:15:00Z",
     "id": "skip-2026-12-31-QQQ-call",
     "t": "2026-12-31T20:40:15.226Z",
