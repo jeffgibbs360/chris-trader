@@ -1,5 +1,62 @@
 [
   {
+    "key": "2026-12-31|QQQ|call|FVG:bull:662.24-662.52@2026-12-31T20:20:00Z,Breaker:bull:661.56-662.44@2026-12-31T20:15:00Z",
+    "id": "skip-2026-12-31-QQQ-call",
+    "t": "2026-12-31T20:40:15.226Z",
+    "symbol": "QQQ",
+    "side": "call",
+    "reason": "outside entry window",
+    "score": 6,
+    "reasons": [
+      "Tapped bullish FVG 662.24–662.52",
+      "Tapped bullish Breaker 661.56–662.44",
+      "Above VWAP 661.81",
+      "Bullish reaction candle",
+      "Unfilled gap above, target 669.51"
+    ],
+    "underlyingPrice": 662.49,
+    "contract": {
+      "symbol": "QQQ270104C00665000",
+      "strike": 665,
+      "expiration": "2027-01-04",
+      "ask": 2.72,
+      "bid": 2.69,
+      "delta": 0.4148
+    },
+    "contractNote": null,
+    "qty": 1,
+    "status": "open",
+    "lastBid": 2.69
+  },
+  {
+    "key": "2026-12-31|SPY|call|FVG:bull:722.77-722.95@2026-12-31T20:20:00Z",
+    "id": "skip-2026-12-31-SPY-call",
+    "t": "2026-12-31T20:40:15.226Z",
+    "symbol": "SPY",
+    "side": "call",
+    "reason": "outside entry window",
+    "score": 4,
+    "reasons": [
+      "Tapped bullish FVG 722.77–722.95",
+      "Above VWAP 722.49",
+      "Bullish reaction candle",
+      "Unfilled gap above, target 729.58"
+    ],
+    "underlyingPrice": 723.17,
+    "contract": {
+      "symbol": "SPY270104C00726000",
+      "strike": 726,
+      "expiration": "2027-01-04",
+      "ask": 1.97,
+      "bid": 1.96,
+      "delta": 0.3815
+    },
+    "contractNote": null,
+    "qty": 1,
+    "status": "open",
+    "lastBid": 1.96
+  },
+  {
     "key": "2026-12-31|QQQ|call|FVG:bull:662.24-662.52@2026-12-31T20:20:00Z",
     "id": "skip-2026-12-31-QQQ-call",
     "t": "2026-12-31T20:30:15.203Z",
@@ -25,7 +82,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.51
+    "lastBid": 2.69
   },
   {
     "key": "2026-12-31|SPY|put|OB:bear:720.70-721.53@2026-12-31T17:10:00Z,OB:bear:721.07-721.65@2026-12-31T17:10:00Z,OB:bear:720.84-721.40@2026-12-31T18:50:00Z",
