@@ -24,7 +24,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.4
+    "lastBid": 2.3
   },
   {
     "key": "2026-12-31|IWM|put|OB:bear:258.88-259.10@2026-12-31T17:10:00Z",
@@ -78,7 +78,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.69
+    "lastBid": 2.7
   },
   {
     "key": "2026-12-31|SPY|put|OB:bear:720.70-721.53@2026-12-31T17:10:00Z",
@@ -105,7 +105,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.4
+    "lastBid": 2.3
   },
   {
     "key": "2026-12-31|IWM|put|OB:bear:258.88-259.10@2026-12-31T17:10:00Z,OB:bear:258.96-259.18@2026-12-31T17:10:00Z",
@@ -159,7 +159,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.4
+    "lastBid": 2.3
   },
   {
     "key": "2026-12-31|IWM|put|OB:bear:258.56-258.80@2026-12-31T17:35:00Z",
@@ -387,7 +387,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.69
+    "lastBid": 2.7
   },
   {
     "key": "2026-12-31|SPY|put|FVG:bear:721.00-721.07@2026-12-31T17:10:00Z,OB:bear:720.70-721.53@2026-12-31T17:10:00Z,OB:bear:721.07-721.65@2026-12-31T17:10:00Z",
@@ -415,7 +415,7 @@
     "contractNote": null,
     "qty": 1,
     "status": "open",
-    "lastBid": 2.4
+    "lastBid": 2.3
   },
   {
     "key": "2026-12-31|IWM|put|FVG:bear:262.52-262.55@2026-12-30T17:40:00Z,FVG:bear:262.38-262.48@2026-12-30T18:50:00Z,OB:bear:262.42-262.52@2026-12-30T17:50:00Z,OB:bear:262.38-262.61@2026-12-30T18:15:00Z,OB:bear:262.40-262.52@2026-12-30T18:15:00Z,OB:bear:262.41-262.53@2026-12-30T18:50:00Z",
