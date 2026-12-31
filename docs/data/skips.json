@@ -23,8 +23,13 @@
     },
     "contractNote": null,
     "qty": 1,
-    "status": "open",
-    "lastBid": 1.76
+    "status": "closed",
+    "lastBid": 1.53,
+    "exitTime": "2026-12-31T20:20:15.227Z",
+    "exitPrice": 1.53,
+    "exitReason": "Stop loss -39%",
+    "pnl": -97,
+    "pnlPct": -38.800000000000004
   },
   {
     "key": "2026-12-31|IWM|put|OB:bear:258.88-259.10@2026-12-31T17:10:00Z",
